@@ -108,3 +108,10 @@ description: Extract layout-ready ecommerce copy from arbitrarily formatted sour
 - AI 维护页服务：`ai-copy-server.mjs`
 - AI 结构化输出约束：`copy-modules.schema.json`
 - AI 维护页启动器：`start-ai-layout.command`
+
+
+## 扩充模板库
+
+已入库模板见 [模板索引](templates/index.json)。`side-copy-right` 为 1000×1333 的右栏标题＋竖排三卖点结构，提供 Almarai 与 ae_AlYermook 两套字体的独立可编辑 HTML 和透明 PNG。模板结构已获确认，演示阿语仍待语言审核。当前维护页强制方形，不直接导入此竖版；未注册到批量渲染器或 AI 选版。
+
+新增参考图的分析、字体约束与模板验收由独立仓库 reference-to-arabic-layout 维护；本仓库只保存已入库模板与现有排版工具。

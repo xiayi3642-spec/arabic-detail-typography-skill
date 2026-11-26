@@ -1,0 +1,55 @@
+{
+  "template_id": "side-copy-right",
+  "version": 2,
+  "source": {
+    "reference_id": "ref-001",
+    "original_image_included": false
+  },
+  "dimensions": [
+    1000,
+    1333
+  ],
+  "family": "side-copy-right",
+  "tasks": [
+    "hero"
+  ],
+  "variants": [
+    "sans",
+    "serif"
+  ],
+  "alignment": "right within side column",
+  "title_column": "see variant_title_width; common right margin 80px",
+  "feature_column": [
+    77.5,
+    48.01,
+    14.5,
+    42
+  ],
+  "copy_status": "demo_needs_native_review",
+  "product_claims": "reference_only_not_approved_for_new_products",
+  "status": "approved",
+  "integration": {
+    "standalone": true,
+    "gallery_import": "blocked: current importer/exporter forces 1000x1000",
+    "batch_renderer": "not registered"
+  },
+  "fonts": {
+    "sans": [
+      "Almarai-ExtraBold",
+      "Almarai-Regular",
+      "Almarai-Bold"
+    ],
+    "serif": [
+      "ae_AlYermook-Regular"
+    ]
+  },
+  "variant_title_width": {
+    "sans": 380,
+    "serif": 460
+  },
+  "copy_change": "使用短演示副标题，中文意：细节映照你的日常风格；待母语审核。原包在本机验收目录保留，未上传。",
+  "approval": {
+    "date": "2026-11-27",
+    "scope": "模板结构与两套字体变体入库；演示阿语仍待语言审核"
+  }
+}

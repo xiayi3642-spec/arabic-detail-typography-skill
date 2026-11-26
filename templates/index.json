@@ -1,0 +1,19 @@
+{
+  "templates": [
+    {
+      "id": "side-copy-right",
+      "version": 2,
+      "manifest": "side-copy-right/index.json",
+      "variants": [
+        "sans",
+        "serif"
+      ],
+      "dimensions": [
+        1000,
+        1333
+      ],
+      "status": "approved",
+      "integration": "standalone"
+    }
+  ]
+}

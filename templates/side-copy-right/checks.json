@@ -1,0 +1,26 @@
+[
+  {
+    "mode": "sans",
+    "all_fonts_loaded": true,
+    "contained": true,
+    "block_collisions": [],
+    "title_subtitle_right_edge_equal": true,
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "title_column_width": 380
+  },
+  {
+    "mode": "serif",
+    "all_fonts_loaded": true,
+    "contained": true,
+    "block_collisions": [],
+    "title_subtitle_right_edge_equal": true,
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "title_column_width": 460
+  }
+]
