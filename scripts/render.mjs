@@ -40,25 +40,13 @@ function density(page) {
   return longest > 21 ? "title-long" : "title-normal";
 }
 
-const ICONS = {
-  lamp: `<path d="M16 20a8 8 0 1 1 16 0c0 4-2 6-4.5 8.5V32h-7v-3.5C18 26 16 24 16 20Z"/><path d="M20 36h8M21.5 40h5"/>`,
-  shapes: `<circle cx="16" cy="18" r="6"/><rect x="26" y="12" width="12" height="12" rx="2"/><path d="m14 36 7-10 7 10Z"/>`,
-  sparkles: `<path d="m24 8 2.6 8.4L35 19l-8.4 2.6L24 30l-2.6-8.4L13 19l8.4-2.6Z"/><path d="m37 29 1.4 4.6L43 35l-4.6 1.4L37 41l-1.4-4.6L31 35l4.6-1.4Z"/>`,
-  moon: `<path d="M34 32A14 14 0 0 1 17 14a15 15 0 1 0 17 18Z"/>`,
-  touch: `<path d="M22 23V10a4 4 0 0 1 8 0v17l3-3a4 4 0 0 1 6 5l-8 11H18l-7-12a4 4 0 0 1 7-4l4 6"/>`,
-};
-
-function iconSvg(name) {
-  return `<svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[name] || `<path d="m24 8 5 11 11 5-11 5-5 11-5-11-11-5 11-5Z"/>`}</svg>`;
-}
-
 function iconRow(page) {
   const list = page.icons || [];
-  return `<div class="icon-row" style="--icon-count:${list.length}">${list.map((item) => `
-    <article class="icon-item">
-      <span class="icon">${iconSvg(item.icon)}</span>
-      <p class="icon-label"><bdi>${richText(item.label, page.highlights)}</bdi></p>
-    </article>`).join("")}</div>`;
+  return `<div class="icon-row" style="--icon-count:${list.length}">${list.map((item) => {
+    const asset=item.asset;
+    const source=asset?.status==='matched' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(asset.png || '') ? asset.png : '';
+    return `<article class="icon-item"><span class="icon">${source ? `<span style="display:block;width:100%;height:100%;background:currentColor;mask:url('${source}') center/contain no-repeat;-webkit-mask:url('${source}') center/contain no-repeat"></span>` : '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="m18 18 12 12m0-12L18 30"/></svg>'}</span><p class="icon-label"><bdi>${richText(item.label, page.highlights)}</bdi></p></article>`;
+  }).join("")}</div>`;
 }
 
 function handwriting(page, fontStyle) {
