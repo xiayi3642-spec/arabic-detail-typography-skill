@@ -11,7 +11,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["number", "heading", "role", "template", "title", "subtitle", "selling_points", "facts", "source_evidence", "needs_confirmation"],
+        "required": ["number", "heading", "role", "template", "title", "subtitle", "selling_points", "facts", "source_evidence", "needs_confirmation", "zh_audit"],
         "properties": {
           "number": { "type": "string" },
           "heading": { "type": "string" },
@@ -22,7 +22,8 @@
           "selling_points": { "type": "array", "maxItems": 3, "items": { "type": "string" } },
           "facts": { "type": "array", "maxItems": 8, "items": { "type": "string" } },
           "source_evidence": { "type": "array", "maxItems": 8, "items": { "type": "string" } },
-          "needs_confirmation": { "type": "array", "maxItems": 6, "items": { "type": "string" } }
+          "needs_confirmation": { "type": "array", "maxItems": 6, "items": { "type": "string" } },
+          "zh_audit": {"type": "object", "additionalProperties": false, "required": ["title", "subtitle", "selling_points"], "properties": {"title": {"type": "string"}, "subtitle": {"type": "string"}, "selling_points": {"type": "array", "maxItems": 3, "items": {"type": "string"}}}}
         }
       }
     }

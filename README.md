@@ -50,6 +50,8 @@ For the maintenance page, run:
 
 Then open `http://127.0.0.1:8765/`.
 
+Copy extraction and one-click Chinese-to-Arabic translation share the existing Doubao API. Translation uses the configured account’s model quota and billing. See [translation setup](references/doubao-translation.md).
+
 AI requests read `arabic-typography-ai.local.json` from the Skill directory or one of its parent directories. Keep that file outside Git and use this shape:
 
 ```json

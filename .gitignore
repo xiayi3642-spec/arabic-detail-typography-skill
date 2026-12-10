@@ -6,3 +6,6 @@
 .DS_Store
 node_modules/
 arabic-typography-ai.local.json
+
+# Translation/provider credentials
+*.local.json

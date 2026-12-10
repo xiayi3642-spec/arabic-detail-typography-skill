@@ -283,6 +283,56 @@
     @media(max-width:1100px){.gallery{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-inline:12px}.card{width:auto;min-width:0}.preview{width:100%;height:auto;aspect-ratio:1}.toolbar{align-items:flex-start;gap:16px}.toolbar p{display:none}}
     @media(max-width:580px){:root{--scale:.34}.suite-panel{align-items:flex-start;flex-direction:column}.suite-panel .suite-controls{width:auto;justify-content:flex-end}.gallery{grid-template-columns:364px}.card{width:364px}.preview{width:340px;height:340px}.toolbar{padding:12px 14px}.toolbar h1{font-size:16px}.font-switch button{min-width:auto;padding:8px 11px}}
   </style>
+<style data-copy-edit-sync-style>
+.card:not(.spec-card) .meta>.copy-editor{grid-column:1/-1;min-width:0;direction:ltr;text-align:left;background:#f3f3ef;color:#373b35;border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font:13px/1.6 system-ui,sans-serif}
+.copy-zh-lines{min-width:0;user-select:text}.copy-zh-lines label{display:block;margin:0 0 6px}.copy-field-label{display:block;color:#777b74;font-size:11px}
+.copy-zh-lines [data-copy-field]{display:block;margin:0;padding:3px 5px;min-height:25px;border:1px solid transparent;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;cursor:text;font-weight:400;opacity:1}
+.copy-zh-lines [data-copy-field=title]{font-weight:600}.copy-zh-lines [contenteditable]:hover{border-color:#d1d3cc}.copy-zh-lines [contenteditable]:focus{outline:2px solid #8b927e;outline-offset:1px;background:#fff}.copy-zh-lines [contenteditable]:empty:before{content:attr(data-placeholder);color:#999;font-weight:400;pointer-events:none}
+.copy-editor-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.copy-editor .copy-editor-actions button{width:auto;height:auto;padding:6px 10px;border:1px solid #d6d5ce;border-radius:6px;color:inherit;background:#fff;cursor:pointer;font:12px/1.4 system-ui,sans-serif;opacity:1}.copy-editor-actions button[data-translate-copy]{background:#373b35;color:#fff}.copy-editor-actions button:disabled{opacity:.55;cursor:wait}.copy-editor [data-copy-status]{margin:0;font-size:11px;color:#777b74}.copy-zh-lines label[hidden]{display:none}
+
+</style>
+<style data-layout-service-style>
+.layout-service-status{margin:12px auto;padding:10px 14px;max-width:1400px;box-sizing:border-box;border:1px solid #d6d5ce;border-radius:8px;background:#f3f3ef;color:#373b35;font:13px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+.layout-service-status a{color:inherit;text-decoration:underline;margin-left:10px}.layout-service-status[data-state=error]{background:#fff4e9}
+@media(max-width:580px){.layout-service-status{margin:8px 12px}}
+</style>
+<script data-layout-service-client>
+(()=>{
+ const fileMessage='当前是直接打开的 HTML。请双击同目录的 start-ai-layout.command，再在打开的本地编辑页操作；切换前可保存当前 HTML 保留草稿。';
+ let panel;
+ const show=(text,state='ready')=>{if(panel){panel.firstChild.textContent=text;panel.dataset.state=state}};
+ async function health(){
+  if(!['http:','https:'].includes(location.protocol))throw new Error(fileMessage);
+  let response;
+  try{response=await fetch('/health',{cache:'no-store',signal:AbortSignal.timeout(4000)})}
+  catch{throw new Error('本地服务未连接，请重新双击 start-ai-layout.command，并使用它打开的页面。')}
+  const value=await response.json().catch(()=>null);
+  if(!response.ok||value?.service!=='layout-ai'||value.protocol!==3||!value.capabilities?.includes('translate-copy'))throw new Error('当前服务版本不匹配，请使用同目录的 start-ai-layout.command 重新打开。');
+  return value;
+ }
+ window.layoutCopyRequest=async(path,payload)=>{
+  await health();
+  let response;
+  try{response=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(path.includes('translate')?75000:240000)})}
+  catch(error){throw new Error(error.name==='TimeoutError'||error.name==='AbortError'?'处理超时，请稍后重试；原文已保留。':'与本地服务的连接已中断，请重新双击 start-ai-layout.command。')}
+  const result=await response.json().catch(()=>null);
+  if(!response.ok)throw new Error(result?.error||`服务返回 ${response.status}，请重新启动本地服务。`);
+  if(!result)throw new Error('服务返回格式无效，原文已保留。');
+  return result;
+ };
+ document.addEventListener('DOMContentLoaded',async()=>{
+  panel=document.createElement('aside');panel.className='layout-service-status';panel.setAttribute('role','status');panel.append(document.createTextNode('正在检查本地服务…'));
+  document.querySelector('.toolbar')?.after(panel);
+  if(location.protocol==='file:'){
+   show(fileMessage,'error');
+   const link=document.createElement('a');link.href='http://127.0.0.1:8765/';link.textContent='打开本地编辑页';panel.append(link);return;
+  }
+  try{const status=await health();show('本地服务已连接 · '+(status.aiConfigured?'文案识别已配置':'文案识别待配置')+' · '+(status.translationConfigured?'中文翻译已配置':'中文翻译待配置豆包'))}
+  catch(error){show(error.message,'error')}
+ });
+})();
+</script>
+
 </head>
 <body data-font="sans" data-preview-mode="transparent">
   <header class="toolbar">
@@ -321,7 +371,7 @@
 
   <section class="brief-panel">
     <details open>
-      <summary>粘贴任意格式内容，AI 识别并排版</summary>
+      <summary>文案</summary>
       <div class="brief-editor">
         <textarea id="brief-input" aria-label="模块文案" spellcheck="false"># 叠放式户外柴火炉｜5模块画面文案
 
@@ -426,7 +476,7 @@
 - الجسم المزدوج
 - حلقة التهوية</textarea>
         <div class="brief-actions">
-          <span class="brief-hint">自动判断输入结构：可可靠读取时快速生成，其余内容交给 AI 理解、提炼并排版。</span>
+          <span class="brief-hint">通过本地服务调用 AI 理解文案、提炼并排版；请使用启动文件打开页面。</span>
           <div class="brief-buttons"><button class="generate-button" type="button">智能识别并生成</button></div>
         </div>
       </div>
@@ -1352,8 +1402,8 @@
           continue;
         }
 
-        const inline = line.match(/^\*{0,2}\s*([^：:\n]{2,24})\s*[：:]\s*(.+?)\s*\*{0,2}$/);
-        if(inline && cleanCopy(inline[2]).length){
+        const inline = line.match(/^\*{0,2}\s*([^：:\n]{2,24})\s*[：:]\s*(.*?)\s*\*{0,2}$/);
+        if(inline){
           fields.push({label:inline[1].trim(),lines:[inline[2]]});
           current = null;
           continue;
@@ -1390,7 +1440,9 @@
         const bottom = fieldLines(fields,/底部信息/);
         const labels = fieldLines(fields,/标签|配件|卖点/);
         const facts = fieldLines(fields,/数值|尺寸|参数|电池|充电|运行|承重|年龄|明细/);
-        return {number:match[1].padStart(2,'0'),heading,status,title,subtitle,bottom,labels,facts};
+        const chinese=pattern=>fields.filter(f=>pattern.test(f.label)).flatMap(f=>f.lines).map(v=>v.trim()).filter(Boolean).join('\n');
+        const zh_audit={title:chinese(/中文主标题/),subtitle:chinese(/中文副标题/),selling_points:chinese(/中文卖点/).split(/[•・\n]/).map(v=>v.trim()).filter(Boolean)};
+        return {number:match[1].padStart(2,'0'),heading,status,title,subtitle,bottom,labels,facts,zh_audit};
       }).filter(module => module.title.length);
     }
 
@@ -1723,13 +1775,8 @@
       generateButton.setAttribute('aria-busy','true');
       generateButton.textContent = 'AI 正在整理…';
       try{
-        const response = await fetch('http://127.0.0.1:8765/api/extract-copy',{
-          method:'POST',
-          headers:{'content-type':'application/json'},
-          body:JSON.stringify({source})
-        });
-        const payload = await response.json().catch(() => ({}));
-        if(!response.ok) throw new Error(payload.error || `服务返回 ${response.status}`);
+        const payload = await window.layoutCopyRequest('/api/extract-copy',{source});
+        if(!Array.isArray(payload.modules)||!payload.modules.length)throw new Error('未识别出可排版文案，原稿已保留');
         const modules = (payload.modules || []).map((module,index) => ({
           number:String(module.number || index + 1).padStart(2,'0'),
           heading:module.heading || `模块 ${index + 1}`,
@@ -1742,7 +1789,8 @@
           labels:module.selling_points || [],
           facts:module.facts || [],
           sourceEvidence:module.source_evidence || [],
-          needsConfirmation:module.needs_confirmation || []
+          needsConfirmation:module.needs_confirmation || [],
+          zh_audit:module.zh_audit || null
         }));
         applyModules(modules);
         notify(`AI 已整理 ${modules.length} 个模块并完成排版`);
@@ -2150,5 +2198,161 @@
       notify('模板已添加并保存在本机浏览器');
     });
   </script>
+<script data-copy-editor-script="true">
+/* Chinese source, Arabic render and brief share module data; never rasterize this editor. */
+(()=>{
+ const clean=v=>String(v??'').replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').trim();
+ const lines=v=>clean(v)?clean(v).split('\n'):[];
+ const cards=()=>[...gallery.querySelectorAll('.card:not(.imported-card):not(.spec-card)')].filter(c=>c._moduleData);
+ const key=c=>c._moduleData?'module:'+c._moduleData.number:'example:'+c.dataset.fontStyle+':'+c.querySelector('.template-name')?.textContent;
+ const twins=c=>cards().filter(t=>key(t)===key(c));
+ const points=m=>(m.labels?.length?m.labels:m.selling_points?.length?m.selling_points:m.bottom||[]).flatMap(t=>t.split(/[•・]/)).map(clean).filter(Boolean);
+ const read=el=>!el||el.hidden?'':clean([...el.querySelectorAll(':scope > .line')].map(e=>e.textContent).join('\n')||el.innerText||el.textContent);
+ const draftKey=typeof COPY_STORAGE_KEY==='undefined'?MODULES_STORAGE_KEY+'-copy-editor':COPY_STORAGE_KEY;
+ let drafts={};try{drafts=JSON.parse(localStorage.getItem(draftKey)||'{}')}catch{}
+ const busy=new Set();
+ function store(){try{localStorage.setItem(draftKey,JSON.stringify(drafts))}catch{notify('本机保存失败，请保存当前 HTML 备份')}}
+ function zhFor(c){return c._moduleData?.zh_audit||drafts['zh:'+key(c)]||{title:'',subtitle:'',selling_points:[]}}
+ function persist(c){
+  if(c._moduleData){
+   try{const work=JSON.parse(localStorage.getItem(MODULES_STORAGE_KEY)||'null');if(work?.modules){const at=work.modules.findIndex(m=>String(m.number)===String(c._moduleData.number));if(at>=0)work.modules[at]=JSON.parse(JSON.stringify(c._moduleData));localStorage.setItem(MODULES_STORAGE_KEY,JSON.stringify(work))}}catch{notify('本机保存失败，请保存当前 HTML 备份')}
+   const embedded=document.querySelector('[data-iconify-modules]');
+   if(embedded){try{const data=JSON.parse(embedded.textContent);const at=data.findIndex(m=>String(m.number)===String(c._moduleData.number));if(at>=0)data[at]=c._moduleData;embedded.textContent=JSON.stringify(data).replaceAll('<','\\u003c')}catch{}}
+  }else{drafts['zh:'+key(c)]=zhFor(c);store()}
+ }
+ // Replace owned fields inside a module only, retaining unrelated evidence / notes.
+ function syncBrief(c){
+  const m=c._moduleData;if(!m)return;
+  let heads=[...briefInput.value.matchAll(/^##\s*(\d{1,2})(?:\s*[｜|]\s*|\s+)(.+)$/gm)];
+  let at=heads.findIndex(h=>Number(h[1])===Number(m.number));
+  if(at<0){
+   briefInput.value=briefInput.value.trimEnd()+'\n\n## '+m.number+'｜'+String(m.heading||'文案模块').replace(/\n/g,' ')+'\n';
+   heads=[...briefInput.value.matchAll(/^##\s*(\d{1,2})(?:\s*[｜|]\s*|\s+)(.+)$/gm)];
+   at=heads.findIndex(h=>Number(h[1])===Number(m.number));if(at<0)return;
+  }
+  const start=heads[at].index,end=heads[at+1]?.index??briefInput.value.length;
+  let block=briefInput.value.slice(start,end).trimEnd();
+  const fields=[['中文主标题',m.zh_audit?.title||''],['中文副标题',m.zh_audit?.subtitle||''],['阿语主标题',(m.title||[]).join(' ')],['阿语副标题',(m.subtitle||[]).join(' ')]];
+  if(m.role==='hero'||points(m).length){fields.push(['中文卖点',(m.zh_audit?.selling_points||[]).join(' • ')],['阿语卖点',points(m).join(' • ')])}
+  for(const [label,value] of fields){
+   const alias=label==='阿语卖点'?'(?:阿语卖点|卖点标签)':label;
+   const re=new RegExp('^(?:\\*\\*)?'+alias+'(?:\\*\\*)?[：:][ \\t]*[^\\n]*','m');
+   const bold=new RegExp('^\\*\\*'+alias+'\\*\\*[ \\t]*\\n[\\s\\S]*?(?=\\n\\*\\*[^\\n]+\\*\\*|$)','m');
+   const text=label+'：'+String(value).replace(/\n/g,' / ');
+   if(re.test(block))block=block.replace(re,()=>text);else if(bold.test(block))block=block.replace(bold,()=>text+'\n');else block+='\n'+text;
+  }
+  const value=briefInput.value.slice(0,start)+block+'\n\n'+briefInput.value.slice(end);
+  briefInput.value=value;briefInput.textContent=value;
+  try{localStorage.setItem(BRIEF_STORAGE_KEY,value)}catch{notify('文案已更新，但本机保存失败，请保存 HTML')}
+ }
+ function update(c){
+  const zh=zhFor(c),panel=c.querySelector('.copy-editor');if(!panel)return;
+  for(const name of ['title','subtitle','selling_points']){
+   const el=panel.querySelector('[data-copy-field="'+name+'"]');
+   const value=name==='selling_points'?(zh[name]||[]).join('\n'):zh[name]||'';
+   if(document.activeElement!==el&&el.textContent!==value)el.textContent=value;
+   const isHero=c._moduleData?.role==='hero'||!!c.querySelector('.canvas.hero');
+   el.closest('label').hidden=name==='selling_points'&&!isHero&&!value;
+  }
+  const button=panel.querySelector('[data-translate-copy]');button.disabled=busy.has(key(c));button.textContent=button.disabled?'翻译中…':'一键翻译并同步';
+  panel.querySelector('[data-copy-status]').textContent=c._moduleData?c._moduleData.copySyncStatus||'中文可编辑 · 阿语待语言审核':'编辑中文后可翻译';
+ }
+ function ensure(){
+  cards().forEach(c=>{
+   const meta=c.querySelector('.meta');if(!meta)return;
+   if(!meta.querySelector('.copy-editor')){
+    const panel=document.createElement('section');panel.className='copy-editor';panel.setAttribute('aria-label','中文编辑与阿语同步');
+    panel.innerHTML='<div class="copy-zh-lines" lang="zh-CN" dir="ltr">'+[['title','中文主标题'],['subtitle','中文副标题'],['selling_points','中文卖点（每行一项）']].map(([field,label])=>'<label><span class="copy-field-label">'+label+'</span><p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" data-copy-field="'+field+'" aria-label="'+label+'" data-placeholder="点击填写'+label+'"></p></label>').join('')+'</div><div class="copy-editor-actions"><button type="button" class="copy-zh-button" data-copy-text="both" title="复制中文文案" aria-label="复制中文文案">复制中文</button><button type="button" data-translate-copy>一键翻译并同步</button></div><p data-copy-status role="status" aria-live="polite"></p>';
+    meta.append(panel);
+   }
+   if(!c._copyEditorReady){
+    c._copyEditorReady=true;
+    // Explicit product migration only; generic templates never invent missing Chinese.
+    const seed=document.querySelector('[data-copy-zh-seed]');if(seed&&c._moduleData){try{const s=JSON.parse(seed.textContent);const m=c._moduleData;if(m.number===s.number&&!m.zh_audit?.selling_points?.length&&JSON.stringify(points(m))===JSON.stringify(s.ar)){m.zh_audit={...m.zh_audit,selling_points:s.zh};persist(c);syncBrief(c)}}catch{}}
+    const layout=drafts[key(c)+':'+c.dataset.fontStyle];if(layout?.canvasClass){c.querySelector('.canvas').className=layout.canvasClass;syncAlignmentControl(c,currentAlignment(c))}
+   }
+   update(c);
+  });
+ }
+ function status(c,text){twins(c).forEach(t=>{if(t._moduleData)t._moduleData.copySyncStatus=text;update(t)})}
+ function render(c,m,previousPoints){
+  setLines(c.querySelector('.title'),m.title||[],{highlight:true,max:Infinity});setLines(c.querySelector('.subtitle'),m.subtitle||[],{max:Infinity});
+  if(c.querySelector('.canvas.hero')){
+   const values=points(m);c.querySelectorAll('.icon-label').forEach((el,i)=>{el.textContent=values[i]||'';el.closest('.icon-item').hidden=!values[i]});
+   if(typeof syncHeroPngIcons==='function')syncHeroPngIcons(c);
+  }
+  if(c.querySelector('.detail-list')){const list=c.querySelector('.detail-list');list.replaceChildren(...[...points(m),...(m.facts||[])].map(text=>{const li=document.createElement('li');li.textContent=text;return li}))}
+  update(c);requestAnimationFrame(()=>fitCardText(c));
+ }
+ gallery.addEventListener('input',event=>{
+  const c=event.target.closest('.card');if(!c||c.classList.contains('spec-card')||c.classList.contains('imported-card'))return;
+  const input=event.target.closest('[data-copy-field]');
+  if(input){
+   const zh={...zhFor(c)},field=input.dataset.copyField;
+   if(field==='selling_points'){
+    const before=zh.selling_points||[],after=lines(input.innerText),changed=new Set(c._moduleData?.copyChangedPoints||[]);
+    for(let i=0;i<Math.max(before.length,after.length);i++)if(before[i]!==after[i])changed.add(i);
+    twins(c).forEach(t=>{if(t._moduleData)t._moduleData.copyChangedPoints=[...changed]});
+   }
+   zh[field]=field==='selling_points'?lines(input.innerText):clean(input.innerText);
+   twins(c).forEach(t=>{if(t._moduleData)t._moduleData.zh_audit=JSON.parse(JSON.stringify(zh));else drafts['zh:'+key(t)]=zh;update(t)});
+   status(c,'中文已修改 · 待翻译');persist(c);syncBrief(c);return;
+  }
+  const field=['title','subtitle'].find(name=>event.target.closest('.canvas .'+name));
+  if(field){
+   const value=lines(read(c.querySelector('.'+field)));twins(c).forEach(t=>{if(t!==c)setLines(t.querySelector('.'+field),value,{highlight:field==='title',max:Infinity});if(t._moduleData)t._moduleData[field]=value;requestAnimationFrame(()=>fitCardText(t))});
+   status(c,'阿语已手动修改 · 中文待核对');persist(c);syncBrief(c);
+  }else if(event.target.closest('.icon-label')&&c._moduleData){
+   const values=[...c.querySelectorAll('.icon-label')].map(el=>clean(el.innerText));const i=[...c.querySelectorAll('.icon-label')].indexOf(event.target.closest('.icon-label'));
+   twins(c).forEach(t=>{const m=t._moduleData;m.labels=values;m.bottom=[];m.selling_points=values;m.iconKeys||=[];m.iconAssets||=[];m.iconKeys[i]='';m.iconAssets[i]={id:'',status:'placeholder',reason:'label-edited'};if(t!==c)t.querySelectorAll('.icon-label').forEach((el,index)=>el.textContent=values[index]||'');if(typeof syncHeroPngIcons==='function')syncHeroPngIcons(t)});
+   status(c,'阿语卖点已修改 · 中文待核对');persist(c);syncBrief(c);
+  }
+ },true);
+ gallery.addEventListener('paste',event=>{
+  if(!event.target.closest('[data-copy-field]'))return;event.preventDefault();document.execCommand('insertText',false,event.clipboardData.getData('text/plain'));
+ });
+ gallery.addEventListener('click',async event=>{
+  const copy=event.target.closest('[data-copy-text]');if(copy&&copy.closest('.copy-editor [data-copy-field]')===null){
+   const c=copy.closest('.card');if(!c||c.classList.contains('spec-card'))return;
+   const zh=zhFor(c),value=[zh.title,zh.subtitle,...(zh.selling_points||[])].filter(Boolean).join('\n');
+   try{await navigator.clipboard.writeText(value);notify('已复制中文标题、副标题和卖点')}catch{notify('复制失败，请选中文字手动复制')}
+  }
+  const layout=event.target.closest('.random-button,.alignment-option');if(layout){const c=layout.closest('.card');drafts[key(c)+':'+c.dataset.fontStyle]={canvasClass:c.querySelector('.canvas').className};store()}
+  const button=event.target.closest('[data-translate-copy]');if(!button)return;
+  const c=button.closest('.card');if(busy.has(key(c)))return;
+  const original=c._moduleData,zh=JSON.parse(JSON.stringify(zhFor(c)));
+  if(!clean(zh.title)){notify('请先填写中文主标题');return}
+  if((zh.selling_points||[]).length>3){notify('首图最多支持 3 个卖点，请每行填写一项');return}
+  const sourceVersion=()=>{
+   const heads=[...briefInput.value.matchAll(/^##\s*(\d{1,2})(?:\s*[｜|]\s*|\s+)(.+)$/gm)];
+   const at=heads.findIndex(h=>Number(h[1])===Number(c._moduleData?.number));
+   return at<0?briefInput.value:briefInput.value.slice(heads[at].index,heads[at+1]?.index??briefInput.value.length);
+  };
+  const fingerprint=()=>JSON.stringify({zh:zhFor(c),title:c._moduleData?.title,subtitle:c._moduleData?.subtitle,points:c._moduleData?points(c._moduleData):[],source:sourceVersion()});
+  const before=fingerprint();busy.add(key(c));twins(c).forEach(update);
+  try{
+   const result=await window.layoutCopyRequest('/api/translate-copy',{zh_audit:{title:zh.title,subtitle:zh.subtitle||'',selling_points:zh.selling_points||[]}});
+   if(!c.isConnected||c._moduleData!==original||before!==fingerprint()){notify('文案在翻译期间已变更，本次结果未覆盖新修改，请重新翻译');return}
+   const arabic=v=>typeof v==='string'&&/[\u0600-\u06ff]/.test(v)&&!/[\u3400-\u9fff]/.test(v);
+   if(!Array.isArray(result.title)||!result.title.length||!result.title.every(arabic)||!Array.isArray(result.subtitle)||!result.subtitle.every(arabic)||!Array.isArray(result.selling_points)||result.selling_points.length!==(zh.selling_points||[]).length||!result.selling_points.every(arabic)||(!!zh.subtitle!==!!result.subtitle.length))throw new Error('翻译结果字段不完整，原文未覆盖');
+   const previous=c._moduleData?points(c._moduleData):[];
+   const changedPoints=c._moduleData?.copyChangedPoints||[];
+   const ownsPoints=c._moduleData?.role==='hero'||!!c.querySelector('.canvas.hero')||!!zh.selling_points?.length;
+   twins(c).forEach(t=>{
+    const m=t._moduleData;
+    if(m){m.title=result.title;m.subtitle=result.subtitle;if(ownsPoints){m.labels=result.selling_points;m.selling_points=result.selling_points;m.bottom=[]}m.zh_audit=zh;m.copySyncStatus='已翻译并同步 · 阿语待语言审核';
+     m.iconKeys||=[];m.iconAssets||=[];if(ownsPoints)result.selling_points.forEach((text,i)=>{if(previous[i]!==text&&changedPoints.includes(i)){m.iconKeys[i]='';m.iconAssets[i]={id:'',status:'placeholder',reason:'translation-changed'}}});render(t,m,previous);
+    }else{setLines(t.querySelector('.title'),result.title,{highlight:true,max:Infinity});setLines(t.querySelector('.subtitle'),result.subtitle,{max:Infinity});t.querySelectorAll('.icon-label').forEach((el,i)=>{el.textContent=result.selling_points[i]||'';el.closest('.icon-item').hidden=!result.selling_points[i]});requestAnimationFrame(()=>fitCardText(t))}
+   });
+   twins(c).forEach(t=>{if(t._moduleData)delete t._moduleData.copyChangedPoints});
+   persist(c);syncBrief(c);notify('已同步阿语预览和上方文案；阿语待语言审核');
+  }catch(error){status(c,'翻译失败 · 中文已保留，原阿语未覆盖');persist(c);notify('翻译失败：'+error.message)}
+  finally{busy.delete(key(c));twins(c).forEach(update)}
+ });
+ document.querySelectorAll('[data-font-button]').forEach(button=>button.addEventListener('click',()=>{try{const work=JSON.parse(localStorage.getItem(MODULES_STORAGE_KEY)||'null');if(work){work.font=button.dataset.fontButton;localStorage.setItem(MODULES_STORAGE_KEY,JSON.stringify(work))}}catch{}}));
+ new MutationObserver(ensure).observe(gallery,{childList:true});ensure();
+})();
+
+</script>
 </body>
 </html>
