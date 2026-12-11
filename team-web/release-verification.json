@@ -1,36 +1,42 @@
 {
   "site": "https://hacoo-arabic-typography.pages.dev",
-  "checkedAt": "2026-12-11T10:08:49.944Z",
+  "checkedAt": "2026-12-11T10:39:29.986Z",
   "health": "PASS",
-  "htmlSha256": "54a1bf08db9e93844440aafd51c647846bd33191d4e415c495be72a6c3dd9105",
+  "htmlSha256": "3cb32df492d3e6b57bc56b78fc3c7ff9bff03da16eda9048c458faf7efc02284",
   "specTranslation": "PASS",
   "copyExtraction": "PASS",
   "specRows": 4,
-  "codeCommit": "9f4be7901884603366b80b193c84d4eab0920652",
-  "deploymentId": "f2761edf-5cd1-49c8-8f95-7caf7e6919b9",
-  "deploymentUrl": "https://f2761edf.hacoo-arabic-typography.pages.dev",
+  "finishedCopyWithTrailingSpecs": "PASS",
+  "finishedCopySpecRows": 5,
+  "codeCommit": "11438052984d3128e7e466e353e6597fa04de571",
+  "deploymentId": "a3829a78-8324-4541-bcbf-63761db6abd5",
+  "deploymentUrl": "https://a3829a78.hacoo-arabic-typography.pages.dev",
   "environment": "production",
   "branch": "main",
-  "workerSha256": "9b9ac20da6c48d15555b1aea2a69be61b3b9de9ba52a6ea881b2536aaa5a01bb",
-  "uploadZipSha256": "b3b290d824172d01197b26d50e5771c422c2efb0e22a48fc0d7b0945d5cc67a7",
+  "workerSha256": "681e77839e360edec432853fd5f0b168b4a863e902d3087170c080139b7fef86",
+  "uploadZipSha256": "8220d1175cd87ac0a1ac79065b600c75e4ebbf12181e679eaee1278f640727d2",
   "automatedTests": {
-    "passed": 105,
-    "failed": 0
+    "passed": 112,
+    "failed": 0,
+    "inlineScriptsCompiled": 17
   },
   "browserSmoke": {
-    "fontChoices": 21,
-    "africaSelection": "PASS; encoding warning preserved, specimen matching not claimed",
-    "fontFavoriteSurvivesReload": "PASS; test favorite removed afterward",
-    "heroTemplateSwitch": "PASS",
-    "heroNoBackgroundMode": "Transparent mode displayed; export not rerun in production",
-    "comparisonTemplateRoundTrip": "PASS",
-    "comparisonVisual": "PASS",
+    "origin": "Production deployment-specific hostname, isolated from user drafts",
+    "realMixedCopyGeneration": "PASS; six copy cards and five-row parameter card",
+    "originalArabicTitles": "PASS; original six title/subtitle pairs retained",
+    "fontDefaultCollapsed": "PASS",
+    "fontChoices": 23,
+    "fontSummaryFollowsSelection": "PASS; builtin serif selected",
+    "collapsedFontHeightPx": 48,
+    "refreshPersistence": "PASS; five parameters and selected font retained, font settings collapsed",
+    "arabicRtlVisual": "PASS",
     "consoleErrors": 0
   },
-  "security": "Current private API-key literal absent from publication files; private config excluded; ZIP matches site files",
+  "security": "Current private API-key literal absent from publication files; private config excluded; ZIP matches the four site files; existing secrets and access policy unchanged",
   "limitations": [
+    "One local live model attempt temporarily failed; subsequent direct and browser requests passed. Upstream availability is not guaranteed.",
     "Font commercial/web-embedding/redistribution licenses remain unverified.",
     "Special-encoding fonts may use fallback glyphs for ordinary Unicode Arabic.",
-    "Production clipboard/export was not rerun; previous local parameter PNG copy passed."
+    "System clipboard/export was not rerun in this repair."
   ]
 }

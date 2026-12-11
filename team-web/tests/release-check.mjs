@@ -1,6 +1,6 @@
 // Manual test: calls real model and consumes normal API quota.
 import assert from 'node:assert/strict';
-import {readFile,writeFile} from 'node:fs/promises';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('..',import.meta.url));
@@ -20,5 +20,6 @@ assert.deepEqual(mixed.spec_table.rows.map(r=>r.zh_value),['长 22 × 宽 4 × �
 assert.equal(mixed.modules[0].title[0],'سكين AK قابلة للطي');assert.equal(mixed.modules[5].subtitle[0],'السكين مفتوحة ومطوية، مع جرابها');
 results.finishedCopyWithTrailingSpecs='PASS';results.finishedCopySpecRows=mixed.spec_table.rows.length;
 console.log('Production finished bilingual copy with five trailing parameters: PASS');
+await mkdir(root+'/verification',{recursive:true});
 await writeFile(root+'/verification/mixed-spec-production.json',JSON.stringify(mixed,null,2)+'\n');
 await writeFile(root+'/release-verification.json',JSON.stringify(results,null,2)+'\n');
