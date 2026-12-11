@@ -1,7 +1,26 @@
 // Bundled by build-team-page.py. Never put credentials in this file.
 /* Keep supplied copy; summarize up to three sourced benefits on the first card only. */
 function parseStructuredCopy(source) {
- const text=String(source||'').replace(/\r\n?/g,'\n');
+ const fullText=String(source||'').replace(/\r\n?/g,'\n');
+ // Explicit specification sections are separate from the supplied title/subtitle copy.
+ const specSection=fullText.match(/^[ \t]*(?:#{1,6}[ \t]*)?(?:\*\*)?(?:产品参数表|产品规格表|产品参数|规格参数|参数表)(?:\*\*)?[：:]?[ \t]*$/m);
+ const text=specSection?fullText.slice(0,specSection.index):fullText;
+ const specRows=[];
+ if(specSection){
+  const body=fullText.slice(specSection.index+specSection[0].length);
+  for(const line of body.split('\n')){
+   if(/^\s*(?:#{1,6}\s|<!-- team-spec:end -->)/.test(line))break;
+   const cleaned=line.trim().replace(/^[-*]\s+/, '').replace(/\*\*/g,'');
+   if(!cleaned||/^阿语[：:]/.test(cleaned))continue;
+   let pair;
+   if(cleaned.startsWith('|')&&cleaned.endsWith('|')){
+    const cells=cleaned.slice(1,-1).split(/(?<!\\)\|/).map(v=>v.trim().replace(/\\\|/g,'|'));
+    if(cells.length===2&&!cells.every(v=>/^:?-{3,}:?$/.test(v))&&!/^(参数|参数名称|名称|项目)$/.test(cells[0]))pair=cells;
+   }else{const match=cleaned.match(/^([^：:]{1,100})[：:]\s*(.+)$/);if(match)pair=[match[1],match[2]];}
+   if(!pair||!pair.every(v=>v.trim())||pair.some(v=>v.length>1000)||/待确认|待补充|未知|未提供|不确定/.test(pair.join('：')))continue;
+   if(specRows.length<20)specRows.push({zh_label:pair[0].trim(),zh_value:pair[1].trim(),source_evidence:line.trim()});
+  }
+ }
  const clean=s=>String(s||'').trim().replace(/^\*\*(.*?)\*\*$/,'$1').trim();
  const pointLines=s=>clean(s).split(/\n|[•・]|<br\s*\/?\s*>/i).map(clean).filter(Boolean);
  const fieldName=s=>({中文主标题:'zhTitle',中文副标题:'zhSubtitle',中文卖点:'zhPoints',阿语主标题:'arTitle',阿语副标题:'arSubtitle',阿语卖点:'arPoints',卖点标签:'arPoints','中文左上标签':'zh_leftLabel','阿语左上标签':'ar_leftLabel','中文左下文案':'zh_leftCaption','阿语左下文案':'ar_leftCaption','中文右上标签':'zh_rightLabel','阿语右上标签':'ar_rightLabel','中文右下文案':'zh_rightCaption','阿语右下文案':'ar_rightCaption'})[clean(s)];
@@ -43,7 +62,7 @@ function parseStructuredCopy(source) {
   if(!blocks.every(b=>b.zhTitle||b.arTitle))return null;
  }
  if(!blocks.length)return null;
- return {blocks,isTable,complete:blocks.every(b=>b.zhTitle&&/[\u0600-\u06ff]/.test(b.arTitle||'')&&(!b.zhSubtitle||/[\u0600-\u06ff]/.test(b.arSubtitle||''))&&pointLines(b.zhPoints).length===pointLines(b.arPoints).length),pointLines};
+ return {blocks,isTable,specRows,complete:blocks.every(b=>b.zhTitle&&/[\u0600-\u06ff]/.test(b.arTitle||'')&&(!b.zhSubtitle||/[\u0600-\u06ff]/.test(b.arSubtitle||''))&&pointLines(b.zhPoints).length===pointLines(b.arPoints).length),pointLines};
 }
 function needsHeroSummary(parsed) {
  if(!parsed?.blocks.length)return false;
@@ -81,7 +100,7 @@ function guardFinishedCopy(result, parsed) {
    if(m.selling_points.length!==m.zh_audit.selling_points.length)throw new Error('头图中阿卖点数量不一致，原稿已保留，请重试');
   }
  });
- // A title/subtitle document is not a product specification table.
+ // Never infer specifications from finished titles. The Worker translates explicit specRows separately.
  result.spec_table={rows:[]};
  return heroOnlyBenefits(result);
 }
@@ -550,6 +569,10 @@ async function handle(request, env) {
     const value=finished?.complete&&!needsHeroSummary(finished)?{modules:finishedCopyModules(finished),spec_table:{rows:[]}}:await runCompatibleApi(extractionPrompt(payload.source.trim()),ai);
     validateSchema(value,extractionSchema);
     guardFinishedCopy(value,finished);
+    if(finished?.specRows.length){
+      const translated=await translateSpec({rows:finished.specRows},ai);
+      value.spec_table={rows:translated.rows.map((row,i)=>({...row,source_evidence:finished.specRows[i].source_evidence}))};
+    }
     heroOnlyBenefits(value);
     return json(200,await fillCopyIcons(value,ai));
   }

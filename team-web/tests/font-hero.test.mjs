@@ -37,13 +37,13 @@ const fontClient=await read('server/font-library.js');
 function fontHarness(saved={}){
  class Node{constructor(){this.children=[];this.dataset={};this.attrs={};this.events={};this.value='';this.style={};}append(...n){this.children.push(...n);}prepend(...n){this.children.unshift(...n);}replaceChildren(...n){this.children=n;}setAttribute(k,v){this.attrs[k]=v;}addEventListener(k,f){(this.events[k]??=[]).push(f);}dispatchEvent(e){this.events[e.type]?.forEach(f=>f({target:this}));}querySelector(s){return this.refs?.[s];}}
  const refs=Object.fromEntries(['.font-library-status','.font-list','.font-tags','[aria-label="搜索字体"]','[aria-label="字体预览文案"]'].map(s=>[s,new Node()]));refs['[aria-label="字体预览文案"]'].value='مرحبا';const root=new Node();root.refs=refs;
- const panel=new Node(),select=new Node(),buttons=['sans','serif'].map(()=>new Node());const document={body:{dataset:{font:'sans'}},createElement:()=>new Node(),querySelector:s=>s==='.font-upload-panel'?panel:s==='[data-font-catalog]'?{textContent:JSON.stringify(manifest)}:s==='#uploaded-font-select'?select:buttons[/serif/.test(s)?1:0],querySelectorAll:()=>buttons};
+ const panel=new Node(),content=new Node(),current=new Node();panel.open=true;panel.refs={'.font-upload-content':content,'[data-font-current]':current};const select=new Node(),buttons=['sans','serif'].map(()=>new Node());const document={body:{dataset:{font:'sans'}},createElement:()=>new Node(),querySelector:s=>s==='.font-upload-panel'?panel:s==='[data-font-catalog]'?{textContent:JSON.stringify(manifest)}:s==='#uploaded-font-select'?select:buttons[/serif/.test(s)?1:0],querySelectorAll:()=>buttons};
  let created=false;document.createElement=()=>{if(!created){created=true;return root;}return new Node();};buttons.forEach((b,i)=>b.click=()=>{document.body.dataset.font=i?'serif':'sans';b.dispatchEvent({type:'click'});});
  const storage=new Map(Object.entries(saved)),uploadedFonts=new Map(),fontSelection={selected:''};const context=vm.createContext({document,window:{addEventListener(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},uploadedFonts,fontSelection,FONT_STATE_STORAGE_KEY:'selection',saveLocalJSON:(k,v)=>storage.set(k,JSON.stringify(v)),fontRestorePromise:Promise.resolve(),loadUploadedFont:async f=>uploadedFonts.set(f.id,f),refreshUploadedFonts(){context.window.refreshTeamFontLibrary?.();},Event:class{constructor(type){this.type=type;}}});
  select.addEventListener('change',()=>fontSelection.selected=select.value);
  vm.runInContext(fontClient,context);
  const click=(selector,data)=>{const n=new Node();n.dataset=data;root.events.click[0]({target:{closest:s=>s===selector?n:null}});return n;};
- return {context,storage,root,refs,fontSelection,uploadedFonts,click,cards:()=>refs['.font-list'].children,tick:()=>new Promise(r=>setImmediate(r))};
+ return {context,storage,root,refs,panel,content,current,fontSelection,uploadedFonts,click,cards:()=>refs['.font-list'].children,tick:()=>new Promise(r=>setImmediate(r))};
 }
 test('font library defaults put both builtins before curated fonts',async()=>{
  const h=fontHarness();await h.tick();assert.deepEqual(h.cards().slice(0,3).map(c=>c.dataset.fontId),['builtin-sans','builtin-serif','curated-0']);assert.equal(h.cards().length,23);assert.equal(h.cards().filter(c=>c.children.at(-1).disabled).length,0);assert.equal(h.uploadedFonts.size,21);
@@ -78,4 +78,11 @@ test('font coverage warnings never masquerade as browser load errors or gate sel
  assert.doesNotMatch(fontClient,/choose\.disabled=!f\.ready|if\(!f\?\.ready\)return|旧编码 · 暂不可应用/);
  assert.match(fontClient,/await Promise\.all\(catalog\.map/);
  assert.match(fontClient,/实时文字可能使用替代字体/);
+});
+
+test('entire font area starts collapsed and selected font summary stays in sync',async()=>{
+ const h=fontHarness();await h.tick();assert.equal(h.panel.open,false);assert.equal(h.content.children[0],h.root);assert.match(h.current.textContent,/Almarai/);
+ h.click('[data-choose-font]',{chooseFont:'builtin-serif'});await h.tick();assert.match(h.current.textContent,/Arabic Editorial/);
+ h.click('[data-choose-font]',{chooseFont:'curated-0'});await h.tick();assert.ok(h.current.textContent.includes(manifest[0].name));
+ const html=await read('site/index.html');assert.match(html,/<details class="font-upload-panel"/);assert.match(html,/<summary class="font-panel-summary">/);assert.match(html,/font-upload-panel:not\(\[open\]\)>\.font-upload-content/);
 });

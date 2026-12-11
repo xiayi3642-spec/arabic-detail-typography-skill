@@ -153,3 +153,22 @@ test('three supplied bilingual hero points bypass model and remain exact',async(
  const r=await worker.fetch(request('/api/extract-copy',{method:'POST',body:{source},headers:{'cf-connecting-ip':'explicit-hero'}}),env);
  assert.equal(r.status,200);const value=await r.json();assert.equal(calls(),0);assert.deepEqual(value.modules[0].selling_points,['طي','إضاءة','جراب']);assert.deepEqual(value.modules[1].selling_points,[]);
 }));
+
+test('finished copy with trailing parameters returns all five translated rows and exact original titles',async()=>{
+ const source=await readFile(new URL('fixtures/finished-copy-with-spec.md',import.meta.url),'utf8');
+ const shared=await readFile(new URL('../server/structured-copy.js',import.meta.url),'utf8');const context=vm.createContext({});vm.runInContext(shared,context);
+ const parsed=context.parseStructuredCopy(source),modules=JSON.parse(JSON.stringify(context.finishedCopyModules(parsed)));
+ const extraction={modules:structuredClone(modules),spec_table:{rows:[]}};
+ extraction.modules[0].selling_points=['طي','إضاءة','جراب'];extraction.modules[0].zh_audit.selling_points=['可折叠','侧面灯','收纳套'];
+ extraction.modules[0].title=['模型擅改标题'];
+ const translation={rows:parsed.specRows.map((r,i)=>({label:'المواصفة '+i,value:['22 × 4 × 2 cm','12 × 4 × 2 cm','112 g','فولاذ ومقبض خشبي','جراب نايلون ×1'][i]}))};
+ const old=globalThis.fetch;let calls=0;globalThis.fetch=async(url,options)=>{calls++;if(calls===2){const prompt=JSON.parse(options.body).messages.map(m=>m.content).join('');assert.ok(prompt.includes('不锈钢刀刃 | 木纹手柄'));}return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(calls===1?extraction:translation)}}]}));};
+ try{const response=await worker.fetch(request('/api/extract-copy',{method:'POST',body:{source},headers:{'cf-connecting-ip':'trailing-specs'}}),env);const value=await response.json();assert.equal(response.status,200,JSON.stringify(value));assert.equal(calls,2);assert.equal(value.modules.length,6);assert.equal(value.spec_table.rows.length,5);
+ value.modules.forEach((m,i)=>{assert.deepEqual(m.title,modules[i].title);assert.deepEqual(m.subtitle,modules[i].subtitle);assert.equal(m.zh_audit.title,modules[i].zh_audit.title);});
+ assert.deepEqual(value.spec_table.rows.map(r=>r.zh_value),Array.from(parsed.specRows,r=>r.zh_value));assert.equal(value.spec_table.rows[2].source_evidence,'重量：112 g');
+ }finally{globalThis.fetch=old;}
+});
+test('complete hero with explicit parameters only translates parameters, not original copy',async()=>{
+ const source='## 01｜主图\n中文主标题：名称\n阿语主标题：اسم\n中文卖点：一点 • 二点 • 三点\n阿语卖点：أول • ثان • ثالث\n\n产品参数表\n重量：112 g';
+ await mock(async calls=>{const response=await worker.fetch(request('/api/extract-copy',{method:'POST',body:{source},headers:{'cf-connecting-ip':'hero-spec-only'}}),env);const value=await response.json();assert.equal(response.status,200);assert.equal(calls(),1);assert.equal(value.spec_table.rows[0].zh_value,'112 g');assert.equal(value.modules[0].title[0],'اسم');},{rows:[{label:'الوزن',value:'112 g'}]});
+});

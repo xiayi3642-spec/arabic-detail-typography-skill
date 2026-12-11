@@ -113,6 +113,10 @@ async function handle(request, env) {
     const value=finished?.complete&&!needsHeroSummary(finished)?{modules:finishedCopyModules(finished),spec_table:{rows:[]}}:await runCompatibleApi(extractionPrompt(payload.source.trim()),ai);
     validateSchema(value,extractionSchema);
     guardFinishedCopy(value,finished);
+    if(finished?.specRows.length){
+      const translated=await translateSpec({rows:finished.specRows},ai);
+      value.spec_table={rows:translated.rows.map((row,i)=>({...row,source_evidence:finished.specRows[i].source_evidence}))};
+    }
     heroOnlyBenefits(value);
     return json(200,await fillCopyIcons(value,ai));
   }

@@ -66,3 +66,23 @@ test('finished copy cannot fall through to legacy local parser before hero summa
  assert.match(html,/if\(finished\)\{if\(finished.complete && !needsHeroSummary\(finished\)/);
  assert.match(html,/return \{reliable:false\};/);
 });
+
+test('finished bilingual table retains five explicit trailing parameters without changing copy',async()=>{
+ const source=await readFile(new URL('fixtures/finished-copy-with-spec.md',import.meta.url),'utf8');
+ const parsed=ctx.parseStructuredCopy(source),original=ctx.parseStructuredCopy(table);
+ assert.equal(parsed.complete,true);assert.deepEqual(plain(parsed.blocks),plain(original.blocks));
+ assert.equal(parsed.specRows.length,5);assert.deepEqual(plain(parsed.specRows.map(r=>r.zh_label)),['展开尺寸','折叠尺寸','重量','材质','配件']);
+ assert.equal(parsed.specRows[3].zh_value,'不锈钢刀刃 | 木纹手柄');assert.equal(parsed.specRows[4].zh_value,'尼龙收纳套 ×1');
+ assert.deepEqual(plain(original.specRows),[]);
+});
+test('spec section does not bleed into the last supplied Arabic subtitle',()=>{
+ const parsed=ctx.parseStructuredCopy('## 01｜主图\n中文主标题：名称\n阿语主标题：اسم\n阿语副标题：وصف\n\n**产品参数表**\n重量：112 g');
+ assert.equal(parsed.blocks[0].arSubtitle,'وصف');assert.equal(parsed.specRows.length,1);
+});
+test('explicit Markdown parameters exclude unknowns and ignore managed Arabic lines',()=>{
+ const parsed=ctx.parseStructuredCopy(table+'\n## 产品参数表\n| 参数 | 内容 |\n| --- | --- |\n| 重量 | 112 g |\n| 材质 | 待确认 |\n阿语：وزن | 112 g\n<!-- team-spec:end -->\n任意：不要带入');
+ assert.equal(parsed.specRows.length,1);assert.equal(parsed.specRows[0].zh_value,'112 g');
+});
+test('frontend sends explicit specs through the protected translation path even with complete hero points',async()=>{
+ const html=await readFile(new URL('../site/index.html',import.meta.url),'utf8');assert.match(html,/!finished\.specRows\.length/);
+});

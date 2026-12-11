@@ -9,13 +9,19 @@
  try{const stored=JSON.parse(localStorage.getItem(favoritesKey)||'[]');if(Array.isArray(stored))favorites=new Set(stored.filter(x=>typeof x==='string'));}catch{}
  const root=document.createElement('div');root.className='font-library';
  root.innerHTML='<div class="font-library-heading"><strong>字体库</strong><input type="search" aria-label="搜索字体" placeholder="搜索字体名称"><button type="button" data-font-favorites aria-pressed="false">☆ 我的收藏</button></div><div class="font-tags" role="group" aria-label="字体标签"></div><label class="font-preview-label">预览文案 <input lang="ar" dir="rtl" aria-label="字体预览文案" value="أناقة في كل تفاصيل حياتك"></label><p class="font-library-note">收藏只保存在当前浏览器。所有字体均可直接加载试排；部分字体使用特殊编码，普通阿语可能显示为替代字体，请与原始样张核对。上线前请确认新增字体的网页嵌入及商用授权。</p><div class="font-list"></div><p class="font-library-status" role="status" aria-live="polite"></p>';
- panel.prepend(root);
+ // Native details provides keyboard-accessible expand/collapse; start compact even in saved HTML.
+ panel.open=false;
+ const content=panel.querySelector('.font-upload-content')||panel;
+ const current=panel.querySelector('[data-font-current]');
+ content.prepend(root);
  const status=root.querySelector('.font-library-status'),list=root.querySelector('.font-list'),tags=root.querySelector('.font-tags');
  const base=[{id:'builtin-sans',name:'Almarai · 内置非衬线体',family:'Almarai',tags:['黑体'],builtin:'sans',ready:true},{id:'builtin-serif',name:'Arabic Editorial · 内置衬线体',family:'Arabic Editorial',tags:['衬线体'],builtin:'serif',ready:true}];
  const entries=()=>[...base,...catalog,...[...uploadedFonts.values()].filter(f=>!catalog.some(c=>c.id===f.id)).map(f=>({...f,tags:['已上传'],ready:true}))];
  function activeId(){return fontSelection.selected||'builtin-'+(document.body.dataset.font||'sans');}
  function render(){
-  const selected=activeId(),all=entries(),labels=['',...new Set(all.flatMap(f=>f.tags))];tags.replaceChildren();
+  const selected=activeId(),all=entries();
+  if(current)current.textContent='当前：'+(all.find(f=>f.id===selected)?.name||'原模板字体');
+  const labels=['',...new Set(all.flatMap(f=>f.tags))];tags.replaceChildren();
   for(const tag of labels){const b=document.createElement('button');b.type='button';b.textContent=tag||'全部';b.dataset.fontTag=tag;b.setAttribute('aria-pressed',String(filter===tag));tags.append(b);}
   list.replaceChildren();
   const shown=all.filter(f=>(!filter||f.tags.includes(filter))&&(!onlyFavorites||favorites.has(f.id))&&(!query||f.name.toLowerCase().includes(query)));

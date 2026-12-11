@@ -1,3 +1,3 @@
 Source: skill-source/layout-showcase.html
 SHA256: 9e05dc3f615ab2e4139791b2458ee1c9fa6cc3ad98ca6609033d1db5c70e4ade
-Index SHA256: 54a1bf08db9e93844440aafd51c647846bd33191d4e415c495be72a6c3dd9105
+Index SHA256: 3cb32df492d3e6b57bc56b78fc3c7ff9bff03da16eda9048c458faf7efc02284

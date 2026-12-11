@@ -190,7 +190,7 @@ structured_copy=(root/'server/structured-copy.js').read_text()
 html=html.replace('</head>','<script data-team-structured-copy>'+structured_copy+'</script>\n</head>',1)
 html=html.replace('    function localBriefCandidate(source){', """    function localBriefCandidate(source){
       const finished=parseStructuredCopy(source);
-      if(finished){if(finished.complete && !needsHeroSummary(finished) && finished.blocks.length<=12)return {reliable:true,finishedCopy:true,modules:finishedCopyModules(finished).map(m=>({...m,labels:m.selling_points,bottom:[]}))};return {reliable:false};}""")
+      if(finished){if(finished.complete && !needsHeroSummary(finished) && !finished.specRows.length && finished.blocks.length<=12)return {reliable:true,finishedCopy:true,modules:finishedCopyModules(finished).map(m=>({...m,labels:m.selling_points,bottom:[]}))};return {reliable:false};}""")
 html=html.replace("name==='selling_points'&&!isHero&&!value", "name==='selling_points'&&!value")
 html=html.replace("if(m.role==='hero'||points(m).length)","if(points(m).length||(m.zh_audit?.selling_points||[]).length)")
 html=html.replace("  const m=c._moduleData;if(!m)return;\n  let heads=", """  const m=c._moduleData;if(!m)return;
@@ -251,6 +251,13 @@ html=html.replace('</head>', '<style data-team-card-colors>'+(root/'server/card-
 
 html=html.replace("style.textContent=uploadedFontCSS();", "style.textContent=uploadedFontCSS();\n      window.refreshTeamFontLibrary?.();")
 # Browser-local curated fonts and opt-in portrait hero. No network font dependencies.
+# Collapse the complete library/upload area, not just the font preview grid.
+font_panel_start=html.index('  <section class="font-upload-panel"')
+font_panel_end=html.index('</section>',font_panel_start)+len('</section>')
+font_panel=html[font_panel_start:font_panel_end]
+font_panel=font_panel.replace('<section class="font-upload-panel" aria-label="上传与选择字体">','<details class="font-upload-panel" aria-label="上传与选择字体"><summary class="font-panel-summary"><strong>字体设置</strong><span data-font-current aria-live="polite"></span><span class="font-panel-action"></span></summary><div class="font-upload-content">',1)
+font_panel=font_panel.removesuffix('</section>')+'</div></details>'
+html=html[:font_panel_start]+font_panel+html[font_panel_end:]
 font_catalog=(root/'assets/font-library/manifest.json').read_text().replace('<','\\u003c')
 html=html.replace('</head>', '<script type="application/json" data-font-catalog>'+font_catalog+'</script><style data-team-font-library>'+(root/'server/font-library.css').read_text()+'</style><script data-team-hero-model>'+(root/'server/hero-model.js').read_text()+'</script><style data-team-hero-style>'+(root/'server/hero-template.css').read_text()+'</style>\n</head>',1)
 html=html.replace('<script data-team-initial-preview>', '<script data-team-font-library-client>'+(root/'server/font-library.js').read_text()+'</script><script data-team-hero-client>'+(root/'server/hero-template.js').read_text()+'</script>\n<script data-team-initial-preview>',1)
