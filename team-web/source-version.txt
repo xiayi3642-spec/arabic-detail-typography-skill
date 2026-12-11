@@ -1,0 +1,3 @@
+Source: /Users/shaozi/Desktop/工作/商详/详情页工坊/文字排版团队版_2026-12-10/skill-source/layout-showcase.html
+SHA256: 939f13f11b2693390c0cd6141904070304176aa7f0d94fd4cd4d6df1abbd9632
+Built: 2026-12-10

@@ -1,0 +1,16 @@
+{
+  "site": "https://hacoo-arabic-typography.pages.dev",
+  "deployment": "70f22747",
+  "checkedAt": "2026-12-11T03:10:12.283377+00:00",
+  "environment": "Production",
+  "branch": "main",
+  "htmlSha256": "98441031482c57d444fab6ffd226e108640d0ecc41a3ab138d84adab87893faa",
+  "unitTests": {
+    "passed": 67,
+    "failed": 0
+  },
+  "configuredApiKeyAbsentFromBundle": true,
+  "rules": "Only hero has up to three source-grounded benefits. Other cards have none.",
+  "realModelVerification": "Six source rows: benefit counts [3,0,0,0,0,0]; three matched hero icons; original titles/subtitles preserved.",
+  "browserVerification": "Real API result replayed in actual browser: three hero PNG icons; no benefit labels/icons on five other cards; no page errors."
+}

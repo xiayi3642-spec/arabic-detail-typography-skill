@@ -1,0 +1,104 @@
+/* Keep supplied copy; summarize up to three sourced benefits on the first card only. */
+function parseStructuredCopy(source) {
+ const text=String(source||'').replace(/\r\n?/g,'\n');
+ const clean=s=>String(s||'').trim().replace(/^\*\*(.*?)\*\*$/,'$1').trim();
+ const pointLines=s=>clean(s).split(/\n|[•・]|<br\s*\/?\s*>/i).map(clean).filter(Boolean);
+ const fieldName=s=>({中文主标题:'zhTitle',中文副标题:'zhSubtitle',中文卖点:'zhPoints',阿语主标题:'arTitle',阿语副标题:'arSubtitle',阿语卖点:'arPoints',卖点标签:'arPoints'})[clean(s)];
+ const rows=text.split('\n');let blocks=null,isTable=false;
+ const cells=line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(s=>clean(s.replace(/\\\|/g,'|')));
+ for(let i=0;i<rows.length-1;i++){
+  if(!rows[i].includes('|'))continue;
+  const header=cells(rows[i]),keys=header.map(fieldName);
+  if(!keys.includes('zhTitle')&&!keys.includes('arTitle'))continue;
+  const divider=cells(rows[i+1]);if(divider.length!==header.length||!divider.every(s=>/^:?-{3,}:?$/.test(s)))continue;
+  blocks=[];isTable=true;
+  for(let j=i+2;j<rows.length&&rows[j].trim().includes('|');j++){
+   const values=cells(rows[j]);if(values.length!==header.length)return null;
+   const b={number:String(blocks.length+1).padStart(2,'0'),heading:values[0]||'文案模块'};
+   keys.forEach((key,k)=>{if(key)b[key]=values[k].replace(/<br\s*\/?\s*>/gi,'\n')});
+   if(!b.zhTitle&&!b.arTitle)continue;
+   const number=values[0].match(/^\s*(\d{1,2})\b/);if(number)b.number=number[1].padStart(2,'0');
+   blocks.push(b);
+  }
+  break;
+ }
+ if(!blocks){
+  const heads=[...text.matchAll(/^##\s*(\d{1,2})(?:\s*[｜|]\s*|\s+)(.+)$/gm)];
+  if(!heads.length)return null;
+  blocks=heads.map((h,i)=>{
+   const b={number:h[1].padStart(2,'0'),heading:clean(h[2])};
+   const body=text.slice(h.index+h[0].length,heads[i+1]?.index??text.length);
+   let active='';
+   for(const line of body.split('\n')){
+    const match=line.match(/^\s*(?:\*\*)?(中文主标题|中文副标题|中文卖点|阿语主标题|阿语副标题|阿语卖点|卖点标签)(?:\*\*)?\s*(?:[：:]\s*(.*)|\s*\*\*\s*)$/);
+    // Also accept a Markdown field label on its own line.
+    const bare=line.match(/^\s*\*\*(中文主标题|中文副标题|中文卖点|阿语主标题|阿语副标题|阿语卖点|卖点标签)\*\*\s*$/);
+    if(match||bare){active=fieldName((match||bare)[1]);b[active]=clean(match?.[2]||'');continue}
+    if(active&&line.trim()&&!/^\s*(?:#|\*\*[^*]+\*\*|[^：:]+[：:])/.test(line))b[active]+='\n'+clean(line.replace(/^\s*[-*]\s+/,''));
+    else if(line.trim())active='';
+   }
+   return b;
+  });
+  if(!blocks.every(b=>b.zhTitle||b.arTitle))return null;
+ }
+ if(!blocks.length)return null;
+ return {blocks,isTable,complete:blocks.every(b=>b.zhTitle&&/[\u0600-\u06ff]/.test(b.arTitle||'')&&(!b.zhSubtitle||/[\u0600-\u06ff]/.test(b.arSubtitle||''))&&pointLines(b.zhPoints).length===pointLines(b.arPoints).length),pointLines};
+}
+function needsHeroSummary(parsed) {
+ if(!parsed?.blocks.length)return false;
+ const hero=parsed.blocks[0];
+ return parsed.pointLines(hero.zhPoints).length!==3||parsed.pointLines(hero.arPoints).length!==3;
+}
+function heroOnlyBenefits(result) {
+ result.modules.forEach((m,i)=>{
+  m.role=i===0?'hero':(m.role==='hero'?'feature':m.role);
+  if(i===0){m.template='hero';return;}
+  if(m.template==='hero')m.template='center';
+  m.selling_points=[];if(m.zh_audit)m.zh_audit.selling_points=[];
+  for(const key of ['labels','icon_keys','icon_queries','icon_assets'])m[key]=[];
+ });
+ return result;
+}
+function finishedCopyModules(parsed) {
+ return parsed.blocks.map((b,i)=>({number:b.number,heading:b.heading,role:i===0?'hero':'feature',template:i===0?'hero':['center','side','minimal','right-divider'][(i-1)%4],title:[b.arTitle.trim()],subtitle:b.arSubtitle?.trim()?[b.arSubtitle.trim()]:[],selling_points:i===0?parsed.pointLines(b.arPoints):[],facts:[],source_evidence:[],needs_confirmation:[],zh_audit:{title:b.zhTitle?.trim()||'',subtitle:b.zhSubtitle?.trim()||'',selling_points:i===0?parsed.pointLines(b.zhPoints):[]}}));
+}
+function guardFinishedCopy(result, parsed) {
+ if(!parsed)return result;
+ if(result.modules.length!==parsed.blocks.length)throw new Error('成稿模块数量不一致，原稿已保留，请按图位分段后重试');
+ result.modules.forEach((m,i)=>{
+  const b=parsed.blocks[i];m.zh_audit||={title:'',subtitle:'',selling_points:[]};
+  for(const [key,field] of [['title','zhTitle'],['subtitle','zhSubtitle']])if(Object.hasOwn(b,field))m.zh_audit[key]=b[field].trim();
+  if(b.arTitle?.trim())m.title=[b.arTitle.trim()];
+  if(Object.hasOwn(b,'arSubtitle'))m.subtitle=b.arSubtitle.trim()?[b.arSubtitle.trim()]:[];
+  if(i===0){
+   const supplied=parsed.pointLines(b.zhPoints),arabic=parsed.pointLines(b.arPoints);
+   // Preserve explicit points first; only the hero may receive sourced additions.
+   if(supplied.length===3)m.zh_audit.selling_points=supplied;
+   else if(supplied.length)m.zh_audit.selling_points=[...supplied,...(m.zh_audit.selling_points||[]).filter(v=>!supplied.includes(v))].slice(0,3);
+   if(arabic.length===3)m.selling_points=arabic;
+   else if(arabic.length)m.selling_points=[...arabic,...(m.selling_points||[]).filter(v=>!arabic.includes(v))].slice(0,3);
+   if(m.selling_points.length!==m.zh_audit.selling_points.length)throw new Error('头图中阿卖点数量不一致，原稿已保留，请重试');
+  }
+ });
+ // A title/subtitle document is not a product specification table.
+ result.spec_table={rows:[]};
+ return heroOnlyBenefits(result);
+}
+function updateFinishedCopyTable(source, number, values) {
+ const lines=String(source).split('\n');let keys=null,rowIndex=0;
+ const split=line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(s=>s.trim());
+ const mapping={'中文主标题':'zhTitle','中文副标题':'zhSubtitle','中文卖点':'zhPoints','阿语主标题':'arTitle','阿语副标题':'arSubtitle','阿语卖点':'arPoints','卖点标签':'arPoints'};
+ for(let i=0;i<lines.length;i++){
+  if(!keys){
+   if(!lines[i].includes('|')||!lines[i+1]?.includes('|'))continue;
+   const h=split(lines[i]),d=split(lines[i+1]);
+   if(h.some(s=>mapping[s])&&d.length===h.length&&d.every(s=>/^:?-{3,}:?$/.test(s))){keys=h.map(s=>mapping[s]);i++;}continue;
+  }
+  if(!lines[i].includes('|'))break;
+  const cells=split(lines[i]);if(cells.length!==keys.length)return null;rowIndex++;
+  const current=cells[0].match(/^\s*(\d{1,2})\b/);if(Number(current?.[1]||rowIndex)!==Number(number))continue;
+  keys.forEach((key,j)=>{if(key&&Object.hasOwn(values,key))cells[j]=String(values[key]).replace(/\|/g,'\\|').replace(/\n/g,'<br>')});
+  lines[i]='| '+cells.join(' | ')+' |';return lines.join('\n');
+ }
+ return null;
+}

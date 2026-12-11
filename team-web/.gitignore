@@ -1,0 +1,5 @@
+.dev.vars*
+.env*
+*.local.json
+.wrangler/
+node_modules/
