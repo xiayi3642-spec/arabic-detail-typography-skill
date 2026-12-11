@@ -1,16 +1,36 @@
 {
   "site": "https://hacoo-arabic-typography.pages.dev",
-  "deployment": "70f22747",
-  "checkedAt": "2026-12-11T03:10:12.283377+00:00",
-  "environment": "Production",
+  "checkedAt": "2026-12-11T10:08:49.944Z",
+  "health": "PASS",
+  "htmlSha256": "54a1bf08db9e93844440aafd51c647846bd33191d4e415c495be72a6c3dd9105",
+  "specTranslation": "PASS",
+  "copyExtraction": "PASS",
+  "specRows": 4,
+  "codeCommit": "9f4be7901884603366b80b193c84d4eab0920652",
+  "deploymentId": "f2761edf-5cd1-49c8-8f95-7caf7e6919b9",
+  "deploymentUrl": "https://f2761edf.hacoo-arabic-typography.pages.dev",
+  "environment": "production",
   "branch": "main",
-  "htmlSha256": "98441031482c57d444fab6ffd226e108640d0ecc41a3ab138d84adab87893faa",
-  "unitTests": {
-    "passed": 67,
+  "workerSha256": "9b9ac20da6c48d15555b1aea2a69be61b3b9de9ba52a6ea881b2536aaa5a01bb",
+  "uploadZipSha256": "b3b290d824172d01197b26d50e5771c422c2efb0e22a48fc0d7b0945d5cc67a7",
+  "automatedTests": {
+    "passed": 105,
     "failed": 0
   },
-  "configuredApiKeyAbsentFromBundle": true,
-  "rules": "Only hero has up to three source-grounded benefits. Other cards have none.",
-  "realModelVerification": "Six source rows: benefit counts [3,0,0,0,0,0]; three matched hero icons; original titles/subtitles preserved.",
-  "browserVerification": "Real API result replayed in actual browser: three hero PNG icons; no benefit labels/icons on five other cards; no page errors."
+  "browserSmoke": {
+    "fontChoices": 21,
+    "africaSelection": "PASS; encoding warning preserved, specimen matching not claimed",
+    "fontFavoriteSurvivesReload": "PASS; test favorite removed afterward",
+    "heroTemplateSwitch": "PASS",
+    "heroNoBackgroundMode": "Transparent mode displayed; export not rerun in production",
+    "comparisonTemplateRoundTrip": "PASS",
+    "comparisonVisual": "PASS",
+    "consoleErrors": 0
+  },
+  "security": "Current private API-key literal absent from publication files; private config excluded; ZIP matches site files",
+  "limitations": [
+    "Font commercial/web-embedding/redistribution licenses remain unverified.",
+    "Special-encoding fonts may use fallback glyphs for ordinary Unicode Arabic.",
+    "Production clipboard/export was not rerun; previous local parameter PNG copy passed."
+  ]
 }
