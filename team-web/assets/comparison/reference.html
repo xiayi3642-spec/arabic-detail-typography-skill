@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      html,
+      body,
+      div,
+      span,
+      applet,
+      object,
+      iframe,
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      p,
+      blockquote,
+      pre,
+      a,
+      abbr,
+      acronym,
+      address,
+      big,
+      cite,
+      code,
+      del,
+      dfn,
+      em,
+      img,
+      ins,
+      kbd,
+      q,
+      s,
+      samp,
+      small,
+      strike,
+      strong,
+      sub,
+      sup,
+      tt,
+      var,
+      b,
+      u,
+      i,
+      center,
+      dl,
+      dt,
+      dd,
+      ol,
+      ul,
+      li,
+      fieldset,
+      form,
+      label,
+      legend,
+      table,
+      caption,
+      tbody,
+      tfoot,
+      thead,
+      tr,
+      th,
+      td,
+      article,
+      aside,
+      canvas,
+      details,
+      embed,
+      figure,
+      figcaption,
+      footer,
+      header,
+      hgroup,
+      menu,
+      nav,
+      output,
+      ruby,
+      section,
+      summary,
+      time,
+      mark,
+      audio,
+      video {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font-size: 100%;
+        font: inherit;
+        vertical-align: baseline;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      .flex-row {
+        display: flex;
+        flex-direction: row;
+      }
+      .flex-col {
+        display: flex;
+        flex-direction: column;
+      }
+      .justify-start {
+        display: flex;
+        justify-content: flex-start;
+      }
+      .justify-center {
+        display: flex;
+        justify-content: center;
+      }
+      .justify-end {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .justify-between {
+        display: flex;
+        justify-content: space-between;
+      }
+      .items-start {
+        display: flex;
+        align-items: flex-start;
+      }
+      .items-end {
+        display: flex;
+        align-items: flex-end;
+      }
+      .items-center {
+        display: flex;
+        align-items: center;
+      }
+      .no-shrink {
+        flex-shrink: 0;
+      }
+
+      .music_16_051 {
+        width: 1000px;
+        height: 1497px;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+
+      .music_16_003 {
+        width: auto;
+        height: auto;
+        position: absolute;
+        top: 0;
+        left: 0;
+        background-color: #7e8069;
+        right: 0;
+        bottom: 0;
+      }
+
+      .music_16_004 {
+        width: 472px;
+        height: 1029px;
+        position: absolute;
+        top: 396px;
+        left: 20px;
+      }
+
+      .music_16_005 {
+        width: 100%;
+        height: 324px;
+        position: absolute;
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+      }
+
+      .music_16_006 {
+        width: 100%;
+        height: 854px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+      }
+
+      .music_16_007 {
+        width: 263px;
+        height: 78px;
+        position: absolute;
+        top: 24px;
+        left: 19px;
+      }
+
+      .music_16_008 {
+        width: auto;
+        height: auto;
+        position: absolute;
+        top: 0;
+        left: 0;
+        border-radius: 39px;
+        background-color: #6a6a66;
+        right: 0;
+        bottom: 0;
+      }
+
+      .music_16_009 {
+        position: absolute;
+        top: 17px;
+        left: 1px;
+        font-size: 38px;
+        font-family: Almarai;
+        font-weight: 700;
+        line-height: 43px;
+        color: #ffffff;
+        white-space: pre;
+        right: 0;
+        width: max-content;
+        margin-left: auto;
+        margin-right: auto;
+        bottom: 18px;
+        height: auto;
+      }
+
+      .music_16_013 {
+        width: 324px;
+        height: 63px;
+        position: absolute;
+        top: 898px;
+        left: 64px;
+      }
+
+      .music_16_014 {
+        width: 63px;
+        height: 63px;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+
+      .music_16_015 {
+        width: 27px;
+        height: 27px;
+        position: absolute;
+        top: 18.5px;
+        left: 17.5px;
+      }
+
+      .music_16_018 {
+        width: auto;
+        height: auto;
+        position: absolute;
+        top: 0;
+        left: 0;
+        border-radius: 50%;
+        border-width: 0px 0px 0px 0px;
+        border-style: solid;
+        border-color: #ffffff;
+        right: 0;
+        bottom: 0;
+      }
+
+      .music_16_019 {
+        position: absolute;
+        top: 13px;
+        left: auto;
+        font-size: 34px;
+        font-family: Almarai;
+        font-weight: 700;
+        line-height: 38px;
+        color: #ffffff;
+        white-space: pre;
+        right: 0;
+        bottom: 12px;
+        height: auto;
+      }
+
+      .music_16_023 {
+        width: 472px;
+        height: 1029px;
+        position: absolute;
+        top: 396px;
+        left: 508px;
+      }
+
+      .music_16_024 {
+        width: 100%;
+        height: 324px;
+        position: absolute;
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+      }
+
+      .music_16_025 {
+        width: 100%;
+        height: 854px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+      }
+
+      .music_16_026 {
+        width: 232px;
+        height: 78px;
+        position: absolute;
+        top: 24px;
+        left: 19px;
+      }
+
+      .music_16_027 {
+        width: auto;
+        height: auto;
+        position: absolute;
+        top: 0;
+        left: 0;
+        border-radius: 39px;
+        background-color: #626e48;
+        right: 0;
+        bottom: 0;
+      }
+
+      .music_16_028 {
+        position: absolute;
+        top: 17px;
+        left: 28px;
+        font-size: 38px;
+        font-family: Almarai;
+        font-weight: 700;
+        line-height: 43px;
+        color: #ffffff;
+        white-space: pre;
+        right: 32px;
+        width: auto;
+        bottom: 18px;
+        height: auto;
+      }
+
+      .music_16_032 {
+        width: 301px;
+        height: 63px;
+        position: absolute;
+        top: 1295px;
+        left: 594px;
+      }
+
+      .music_16_033 {
+        width: 63px;
+        height: 63px;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+
+      .music_16_036 {
+        width: 222px;
+        position: absolute;
+        top: 13px;
+        left: auto;
+        font-size: 34px;
+        font-family: Almarai;
+        font-weight: 700;
+        line-height: 38px;
+        color: #ffffff;
+        white-space: pre;
+        right: 0;
+        bottom: 12px;
+        height: auto;
+      }
+
+      .music_16_040 {
+        width: 97px;
+        height: 98px;
+        position: absolute;
+        top: 1283px;
+        left: 0;
+        border-radius: 50%;
+        background-color: #8b9277;
+        right: 11px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .music_16_041 {
+        width: 67px;
+        height: 60px;
+        position: absolute;
+        top: 1301px;
+        left: 461px;
+      }
+
+      .music_16_078 {
+        position: absolute;
+        top: 147px;
+        left: 0;
+        line-height: 75px;
+        white-space: pre;
+        right: 0;
+        width: max-content;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .music_16_078_0_4 {
+        font-size: 67px;
+        font-family: Almarai;
+        line-height: 75px;
+        font-weight: 800;
+        color: #ffffff;
+      }
+
+      .music_16_078_4_8 {
+        font-size: 67px;
+        font-family: Almarai;
+        line-height: 75px;
+        font-weight: 800;
+        color: #cadbc2;
+      }
+
+      .music_16_0635 {
+        width: 64px;
+        height: 7px;
+        position: absolute;
+        top: 102px;
+        left: 460px;
+        background-color: #ffffff;
+      }
+
+      .music_16_1031 {
+        position: absolute;
+        top: 268px;
+        left: 0;
+        font-size: 35px;
+        font-family: Almarai;
+        font-weight: 700;
+        line-height: 39px;
+        color: #ffffff;
+        white-space: pre;
+        right: 11px;
+        width: max-content;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="music_16_051">
+      <div class="music_16_003"></div>
+      <div class="music_16_004">
+        <img
+          class="music_16_005"
+          src="https://seal-img.nos-jd.163yun.com/obj/w5rCgMKVw6DCmGzCmsK-/84857907346/0972/27aa/281e/1c9d4cff5de341f43c7594b1044f6282.png" /><img
+          class="music_16_006"
+          src="https://seal-img.nos-jd.163yun.com/obj/w5rCgMKVw6DCmGzCmsK-/84857911522/f482/6291/7d82/55a598e0240146861bee15acf5b12878.png" />
+        <div class="music_16_007">
+          <div class="music_16_008"></div>
+          <span class="music_16_009">بدون شبك</span>
+        </div>
+        <div class="music_16_013">
+          <div class="music_16_014">
+            <img
+              class="music_16_015"
+              src="https://seal-img.nos-jd.163yun.com/obj/w5rCgMKVw6DCmGzCmsK-/84857910516/1e1f/47ca/6a4f/003614c7c2b48800c7aee7db8db63b85.png" />
+            <div class="music_16_018"></div>
+          </div>
+          <span class="music_16_019">الطعام مكشوف</span>
+        </div>
+      </div>
+      <div class="music_16_023">
+        <img
+          class="music_16_024"
+          src="https://seal-img.nos-jd.163yun.com/obj/w5rCgMKVw6DCmGzCmsK-/84857913513/d715/75fc/2881/18821fb7cab573f4ac3fdf268f9636a3.png" /><img
+          class="music_16_025"
+          src="https://seal-img.nos-jd.163yun.com/obj/w5rCgMKVw6DCmGzCmsK-/84857916768/3676/1ba3/1d87/4bf276a93a327c5b4bd750963bcf95f8.png" />
+        <div class="music_16_026">
+          <div class="music_16_027"></div>
+          <span class="music_16_028">مع الشبك</span>
+        </div>
+      </div>
+      <div class="music_16_032">
+        <img
+          class="music_16_033"
+          src="https://seal-img.nos-jd.163yun.com/obj/w5rCgMKVw6DCmGzCmsK-/84857980190/5605/aa88/caf3/432993e411a302188dfb7e4ba3dda141.png" /><span class="music_16_036">تجفيف أنظف</span>
+      </div>
+      <div class="music_16_040"></div>
+      <img
+        class="music_16_041"
+        src="https://seal-img.nos-jd.163yun.com/obj/w5rCgMKVw6DCmGzCmsK-/84857979158/1548/708b/46ca/2e9dc0cdcf5bfdc3bcebd8f8acf54a0c.png" />
+      <div class="music_16_078"><span class="music_16_078_0_4">شبك </span><span class="music_16_078_4_8">شفاف</span></div>
+      <div class="music_16_0635"></div>
+      <span class="music_16_1031">يساعد على تقليل ملامسة الحشرات والغبار للطعام</span>
+    </div>
+  </body>
+</html>

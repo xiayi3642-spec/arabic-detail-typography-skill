@@ -3,7 +3,7 @@ function parseStructuredCopy(source) {
  const text=String(source||'').replace(/\r\n?/g,'\n');
  const clean=s=>String(s||'').trim().replace(/^\*\*(.*?)\*\*$/,'$1').trim();
  const pointLines=s=>clean(s).split(/\n|[•・]|<br\s*\/?\s*>/i).map(clean).filter(Boolean);
- const fieldName=s=>({中文主标题:'zhTitle',中文副标题:'zhSubtitle',中文卖点:'zhPoints',阿语主标题:'arTitle',阿语副标题:'arSubtitle',阿语卖点:'arPoints',卖点标签:'arPoints'})[clean(s)];
+ const fieldName=s=>({中文主标题:'zhTitle',中文副标题:'zhSubtitle',中文卖点:'zhPoints',阿语主标题:'arTitle',阿语副标题:'arSubtitle',阿语卖点:'arPoints',卖点标签:'arPoints','中文左上标签':'zh_leftLabel','阿语左上标签':'ar_leftLabel','中文左下文案':'zh_leftCaption','阿语左下文案':'ar_leftCaption','中文右上标签':'zh_rightLabel','阿语右上标签':'ar_rightLabel','中文右下文案':'zh_rightCaption','阿语右下文案':'ar_rightCaption'})[clean(s)];
  const rows=text.split('\n');let blocks=null,isTable=false;
  const cells=line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(s=>clean(s.replace(/\\\|/g,'|')));
  for(let i=0;i<rows.length-1;i++){
@@ -30,9 +30,9 @@ function parseStructuredCopy(source) {
    const body=text.slice(h.index+h[0].length,heads[i+1]?.index??text.length);
    let active='';
    for(const line of body.split('\n')){
-    const match=line.match(/^\s*(?:\*\*)?(中文主标题|中文副标题|中文卖点|阿语主标题|阿语副标题|阿语卖点|卖点标签)(?:\*\*)?\s*(?:[：:]\s*(.*)|\s*\*\*\s*)$/);
+    const match=line.match(/^\s*(?:\*\*)?(中文主标题|中文副标题|中文卖点|阿语主标题|阿语副标题|阿语卖点|卖点标签|中文左上标签|阿语左上标签|中文左下文案|阿语左下文案|中文右上标签|阿语右上标签|中文右下文案|阿语右下文案)(?:\*\*)?\s*(?:[：:]\s*(.*)|\s*\*\*\s*)$/);
     // Also accept a Markdown field label on its own line.
-    const bare=line.match(/^\s*\*\*(中文主标题|中文副标题|中文卖点|阿语主标题|阿语副标题|阿语卖点|卖点标签)\*\*\s*$/);
+    const bare=line.match(/^\s*\*\*(中文主标题|中文副标题|中文卖点|阿语主标题|阿语副标题|阿语卖点|卖点标签|中文左上标签|阿语左上标签|中文左下文案|阿语左下文案|中文右上标签|阿语右上标签|中文右下文案|阿语右下文案)\*\*\s*$/);
     if(match||bare){active=fieldName((match||bare)[1]);b[active]=clean(match?.[2]||'');continue}
     if(active&&line.trim()&&!/^\s*(?:#|\*\*[^*]+\*\*|[^：:]+[：:])/.test(line))b[active]+='\n'+clean(line.replace(/^\s*[-*]\s+/,''));
     else if(line.trim())active='';
@@ -66,7 +66,7 @@ function guardFinishedCopy(result, parsed) {
  if(!parsed)return result;
  if(result.modules.length!==parsed.blocks.length)throw new Error('成稿模块数量不一致，原稿已保留，请按图位分段后重试');
  result.modules.forEach((m,i)=>{
-  const b=parsed.blocks[i];m.zh_audit||={title:'',subtitle:'',selling_points:[]};
+  const b=parsed.blocks[i];m.heading=b.heading;m.zh_audit||={title:'',subtitle:'',selling_points:[]};
   for(const [key,field] of [['title','zhTitle'],['subtitle','zhSubtitle']])if(Object.hasOwn(b,field))m.zh_audit[key]=b[field].trim();
   if(b.arTitle?.trim())m.title=[b.arTitle.trim()];
   if(Object.hasOwn(b,'arSubtitle'))m.subtitle=b.arSubtitle.trim()?[b.arSubtitle.trim()]:[];
@@ -85,20 +85,40 @@ function guardFinishedCopy(result, parsed) {
  return heroOnlyBenefits(result);
 }
 function updateFinishedCopyTable(source, number, values) {
- const lines=String(source).split('\n');let keys=null,rowIndex=0;
+ const lines=String(source).split('\n');
  const split=line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(s=>s.trim());
- const mapping={'中文主标题':'zhTitle','中文副标题':'zhSubtitle','中文卖点':'zhPoints','阿语主标题':'arTitle','阿语副标题':'arSubtitle','阿语卖点':'arPoints','卖点标签':'arPoints'};
- for(let i=0;i<lines.length;i++){
-  if(!keys){
-   if(!lines[i].includes('|')||!lines[i+1]?.includes('|'))continue;
-   const h=split(lines[i]),d=split(lines[i+1]);
-   if(h.some(s=>mapping[s])&&d.length===h.length&&d.every(s=>/^:?-{3,}:?$/.test(s))){keys=h.map(s=>mapping[s]);i++;}continue;
-  }
-  if(!lines[i].includes('|'))break;
-  const cells=split(lines[i]);if(cells.length!==keys.length)return null;rowIndex++;
-  const current=cells[0].match(/^\s*(\d{1,2})\b/);if(Number(current?.[1]||rowIndex)!==Number(number))continue;
-  keys.forEach((key,j)=>{if(key&&Object.hasOwn(values,key))cells[j]=String(values[key]).replace(/\|/g,'\\|').replace(/\n/g,'<br>')});
-  lines[i]='| '+cells.join(' | ')+' |';return lines.join('\n');
+ const mapping={'中文主标题':'zhTitle','中文副标题':'zhSubtitle','中文卖点':'zhPoints','阿语主标题':'arTitle','阿语副标题':'arSubtitle','阿语卖点':'arPoints','卖点标签':'arPoints','中文左上标签':'zh_leftLabel','阿语左上标签':'ar_leftLabel','中文左下文案':'zh_leftCaption','阿语左下文案':'ar_leftCaption','中文右上标签':'zh_rightLabel','阿语右上标签':'ar_rightLabel','中文右下文案':'zh_rightCaption','阿语右下文案':'ar_rightCaption'};
+ const encode=v=>String(v).replace(/\|/g,'\\|').replace(/\n/g,'<br>');
+ for(let i=0;i<lines.length-1;i++){
+  if(!lines[i].includes('|')||!lines[i+1].includes('|'))continue;
+  const headers=split(lines[i]),divider=split(lines[i+1]);
+  if(!headers.some(h=>mapping[h])||divider.length!==headers.length||!divider.every(v=>/^:?-{3,}:?$/.test(v)))continue;
+  let end=i+2;const rows=[];while(end<lines.length&&lines[end].includes('|')){const cells=split(lines[end]);if(cells.length!==headers.length)return null;rows.push(cells);end++;}
+  const target=rows.findIndex((cells,j)=>Number(cells[0].match(/^\s*(\d{1,2})\b/)?.[1]||j+1)===Number(number));if(target<0)continue;
+  // Add comparison columns to the same table, never duplicate a section or drop edits.
+  for(const [label,key] of Object.entries(mapping))if(key.includes('_')&&Object.hasOwn(values,key)&&!headers.some(h=>mapping[h]===key)){headers.push(label);divider.push('---');rows.forEach(row=>row.push(''));}
+  headers.forEach((label,j)=>{const key=mapping[label];if(key&&Object.hasOwn(values,key))rows[target][j]=encode(values[key]);});
+  const line=cells=>'| '+cells.join(' | ')+' |';lines.splice(i,end-i,line(headers),line(divider),...rows.map(line));return lines.join('\n');
  }
  return null;
+}
+
+// Update structured sections without consuming the newline after their heading.
+function updateFinishedCopySection(source, number, values, heading='对比') {
+ const mapping={'中文卖点':'zhPoints','阿语卖点':'arPoints','卖点标签':'arPoints','中文主标题':'zhTitle','中文副标题':'zhSubtitle','阿语主标题':'arTitle','阿语副标题':'arSubtitle','中文左上标签':'zh_leftLabel','阿语左上标签':'ar_leftLabel','中文左下文案':'zh_leftCaption','阿语左下文案':'ar_leftCaption','中文右上标签':'zh_rightLabel','阿语右上标签':'ar_rightLabel','中文右下文案':'zh_rightCaption','阿语右下文案':'ar_rightCaption'};
+ const labels=Object.keys(mapping).join('|');
+ const field=new RegExp('^[ \t]*(?:\\*\\*)?('+labels+')(?:\\*\\*)?[ \t]*(?:[：:]|$)');
+ const text=String(source),heads=[...text.matchAll(/^##[ \t]*(\d{1,2})(?:[ \t]*[｜|][ \t]*|[ \t]+)([^\n]+)$/gm)];
+ const at=heads.findIndex(h=>Number(h[1])===Number(number));
+ const start=at<0?text.length:heads[at].index+heads[at][0].length,end=at<0?text.length:heads[at+1]?.index??text.length;
+ const found=new Set(),out=[];let skip=false;
+ for(const line of text.slice(start,end).split('\n')){
+  const match=line.match(field),key=match&&mapping[match[1]];
+  if(match){skip=Object.hasOwn(values,key);if(skip){if(!found.has(key))out.push(match[1]+'：'+String(values[key]).replace(/\n/g,' / '));found.add(key);}else out.push(line);continue;}
+  if(skip&&line.trim()&&!/^\s*(?:#|[^：:]+[：:])/.test(line))continue;
+  skip=false;out.push(line);
+ }
+ for(const [label,key] of Object.entries(mapping))if(Object.hasOwn(values,key)&&!found.has(key))out.push(label+'：'+String(values[key]).replace(/\n/g,' / '));
+ const prefix=at<0?text.trimEnd()+'\n\n## '+String(number).padStart(2,'0')+'｜'+String(heading).replace(/\n/g,' '):text.slice(0,start);
+ return prefix+'\n'+out.join('\n').trim()+'\n\n'+text.slice(end);
 }

@@ -1,0 +1,14 @@
+/* Color chips: circular picker + editable HEX, with purpose in title/ARIA only. */
+.card .meta>.card-palette,.spec-card .meta>.spec-colors{grid-column:1/-1;grid-row:auto;justify-self:start;display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+.card .card-palette .card-color,.spec-card .spec-colors .spec-color,.comparison-panel .cmp-palette .cmp-color{position:relative;display:inline-flex;align-items:center;gap:7px;width:auto;min-width:0;height:36px;box-sizing:border-box;padding:6px 9px;border:1px solid #e1dad2;border-radius:8px;background:#fff;box-shadow:none;direction:ltr;flex-wrap:nowrap}
+.card .card-palette .card-color:focus-within,.spec-card .spec-colors .spec-color:focus-within,.comparison-panel .cmp-palette .cmp-color:focus-within{outline:2px solid #b7a18b;outline-offset:1px}
+.card .card-color input[type=color],.spec-card .spec-color input[type=color],.comparison-panel .cmp-color input[type=color]{position:static;flex:0 0 22px;width:22px;height:22px;min-width:22px;box-sizing:border-box;padding:0;border:1px solid #d8d0c7;border-radius:50%;background:transparent;opacity:1;overflow:hidden;cursor:pointer}
+.card .card-color input[type=color]::-webkit-color-swatch-wrapper,.spec-card .spec-color input[type=color]::-webkit-color-swatch-wrapper,.comparison-panel .cmp-color input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.card .card-color input[type=color]::-webkit-color-swatch,.spec-card .spec-color input[type=color]::-webkit-color-swatch,.comparison-panel .cmp-color input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.card .card-color input[type=color]::-moz-color-swatch,.spec-card .spec-color input[type=color]::-moz-color-swatch,.comparison-panel .cmp-color input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+.card .card-palette .palette-value,.spec-card .spec-colors .spec-color input[type=text],.comparison-panel .cmp-palette input[type=text]{position:static;display:block;box-sizing:border-box;width:66px;min-width:0;height:22px;padding:0;border:0;border-radius:3px;background:transparent;box-shadow:none;color:#3e3731;font:12px/22px ui-monospace,SFMono-Regular,Menlo,monospace;text-align:left;text-transform:uppercase;outline:none}
+.spec-card .spec-colors .spec-color>span{display:none}
+.comparison-panel .cmp-palette{display:flex;flex-wrap:wrap;gap:6px}
+/* Keep color tools above copy fields instead of auto-placing them after the editor. */
+.card .meta>.card-palette,.spec-card .meta>.spec-colors{grid-row:3}
+.card .meta>.copy-editor,.spec-card .meta>.copy-editor{grid-row:4}

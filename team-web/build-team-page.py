@@ -127,6 +127,8 @@ css = '''<style data-team-page>
 .meta{grid-template-columns:minmax(0,max-content) minmax(0,1fr)}
 .meta>.module-tag{justify-self:start;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
 .meta>.caption{min-width:0}
+/* Keep status nodes for copy/translation synchronization without a visible card footer. */
+.card [data-copy-status]{display:none}
 .meta>.card-palette{grid-column:1/-1;min-width:0;flex-wrap:wrap}
 .meta>.card-font-select{max-width:100%}
 </style>'''
@@ -192,6 +194,7 @@ html=html.replace('    function localBriefCandidate(source){', """    function l
 html=html.replace("name==='selling_points'&&!isHero&&!value", "name==='selling_points'&&!value")
 html=html.replace("if(m.role==='hero'||points(m).length)","if(points(m).length||(m.zh_audit?.selling_points||[]).length)")
 html=html.replace("  const m=c._moduleData;if(!m)return;\n  let heads=", """  const m=c._moduleData;if(!m)return;
+  if(m.comparison&&window.syncTeamComparisonSource){window.syncTeamComparisonSource(m);return;}
   const tableUpdate=updateFinishedCopyTable(briefInput.value,m.number,{zhTitle:m.zh_audit?.title||'',zhSubtitle:m.zh_audit?.subtitle||'',zhPoints:(m.zh_audit?.selling_points||[]).join(' • '),arTitle:(m.title||[]).join(' '),arSubtitle:(m.subtitle||[]).join(' '),arPoints:points(m).join(' • ')});
   if(tableUpdate!==null){briefInput.value=tableUpdate;briefInput.textContent=tableUpdate;try{localStorage.setItem(BRIEF_STORAGE_KEY,tableUpdate)}catch{notify('文案已更新，但本机保存失败，请保存 HTML')}return;}
   let heads=""")
@@ -227,13 +230,41 @@ assert html.count("const chosen = highlight ? highlightWord(text) : '';") == 1
 assert html.count('      element.hidden = output.length === 0;') == 1
 html=html.replace("const chosen = highlight ? highlightWord(text) : '';", "const chosen = ''; // Page-wide emphasis is applied after all lines are rendered.")
 html=html.replace('      element.hidden = output.length === 0;', '      element.hidden = output.length === 0;\n      window.scheduleCardTextHighlights?.(element.closest(\'.card\'));')
+# Module-scoped portrait comparison template. No changes to the original Skill.
+comparison_model=(root/'server/comparison-model.js').read_text()
+comparison_style=(root/'server/comparison.css').read_text()
+comparison_script=(root/'server/comparison-client.js').read_text()
+html=html.replace('</head>','<script data-team-comparison-model>'+comparison_model+'</script><style data-team-comparison-style>'+comparison_style+'</style>\n</head>',1)
+reference={side:'data:image/jpeg;base64,'+base64.b64encode((root/f'assets/comparison/reference-{side}.jpg').read_bytes()).decode() for side in ['left','right']}
+import json as comparison_json
+html=html.replace('<script data-team-initial-preview>', '<script data-team-comparison-reference>window.TEAM_COMPARISON_REFERENCE='+comparison_json.dumps(reference)+';</script><script data-team-comparison-client>'+comparison_script+'</script>\n<script data-team-initial-preview>',1)
+html=html.replace("      window.scheduleCardTextHighlights?.(element.closest('.card'));", "      window.scheduleCardTextHighlights?.(element.closest('.card'));\n      window.refreshTeamComparisons?.();")
+html=html.replace('    async function exportCard(card){', '    async function exportCard(card){\n      if(card._moduleData?.comparison?.selected)return window.exportTeamComparison(card);')
+html=html.replace("if(fitCardText(card)) throw", "if(!card._moduleData?.comparison?.selected&&fitCardText(card)) throw")
+html=html.replace("notify('已复制 2000×2000 透明 PNG');", "notify(button.closest('.card')?._moduleData?.comparison?.selected?'已复制 2000×2994 对比图 PNG（含背景）':'已复制 2000×2000 透明 PNG');")
+# Save current module-owned images even when browser storage is full.
+html=html.replace("const value=key===BRIEF_STORAGE_KEY ? briefInput.value : localStorage.getItem(key);", "const value=key===BRIEF_STORAGE_KEY ? briefInput.value : key===MODULES_STORAGE_KEY ? (window.currentTeamModulesSnapshot?.()||localStorage.getItem(key)) : localStorage.getItem(key);")
+# Main title translation plus 4 labels uses the same protected endpoint.
+html=html.replace("          zh_audit:module.zh_audit || null,", "          zh_audit:module.zh_audit || null,")
+
+html=html.replace('</head>', '<style data-team-card-colors>'+(root/'server/card-colors.css').read_text()+'</style>\n</head>',1)
+
+html=html.replace("style.textContent=uploadedFontCSS();", "style.textContent=uploadedFontCSS();\n      window.refreshTeamFontLibrary?.();")
+# Browser-local curated fonts and opt-in portrait hero. No network font dependencies.
+font_catalog=(root/'assets/font-library/manifest.json').read_text().replace('<','\\u003c')
+html=html.replace('</head>', '<script type="application/json" data-font-catalog>'+font_catalog+'</script><style data-team-font-library>'+(root/'server/font-library.css').read_text()+'</style><script data-team-hero-model>'+(root/'server/hero-model.js').read_text()+'</script><style data-team-hero-style>'+(root/'server/hero-template.css').read_text()+'</style>\n</head>',1)
+html=html.replace('<script data-team-initial-preview>', '<script data-team-font-library-client>'+(root/'server/font-library.js').read_text()+'</script><script data-team-hero-client>'+(root/'server/hero-template.js').read_text()+'</script>\n<script data-team-initial-preview>',1)
+html=html.replace('    async function exportCard(card){', '    async function exportCard(card){\n      if(card._moduleData?.heroTemplate?.selected)return window.exportTeamHero(card);')
+html=html.replace("if(!card._moduleData?.comparison?.selected&&fitCardText(card))", "if(!card._moduleData?.comparison?.selected&&!card._moduleData?.heroTemplate?.selected&&fitCardText(card))")
+html=html.replace("notify(button.closest('.card')?._moduleData?.comparison?.selected?", "notify(button.closest('.card')?._moduleData?.heroTemplate?.selected?'已复制 2000×2672 头图 PNG':button.closest('.card')?._moduleData?.comparison?.selected?")
+
 (root/'site/index.html').write_text(html)
 (root/'site/_headers').write_text('''/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 ''')
-(root/'source-version.txt').write_text('Source: '+str(source)+'\nSHA256: '+hashlib.sha256(original.encode()).hexdigest()+'\nBuilt: 2026-12-10\n')
+(root/'source-version.txt').write_text('Source: '+source.relative_to(root).as_posix()+'\nSHA256: '+hashlib.sha256(original.encode()).hexdigest()+'\nIndex SHA256: '+hashlib.sha256(html.encode()).hexdigest()+'\n')
 print('Built standalone team page:',root/'site/index.html')
 print('Size:',len(html.encode()),'bytes')
 
@@ -247,6 +278,7 @@ shared += segment('function chatCompletionsUrl(', '// Keep only the current conf
 current_server=(skill/'ai-copy-server.mjs').read_text()
 a=shared.index('function extractionPrompt('); b=shared.index('function chatCompletionsUrl(')
 prompt=current_server[current_server.index('function extractionPrompt('):current_server.index('function providerConfigCandidates(')]
+prompt=prompt.replace('你是', '若模块明确描述前后、使用与未使用的效果对照，请在 heading 中保留“对比”二字；不要把普通多图展示标为对比。\n你是', 1)
 shared=shared[:a]+prompt+shared[b:]
 shared = shared.replace("JSON.parse(await readFile(schemaPath, 'utf8'))", 'structuredClone(extractionSchema)')
 translation = (root/'server/copy-translation.mjs').read_text().replace('export function ', 'function ')

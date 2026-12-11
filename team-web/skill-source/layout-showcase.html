@@ -429,9 +429,9 @@ function syncHeroPngIcons(card){
   </section>
 
 
-  <section class="suite-panel" aria-label="套图配色分析">
+  <section class="suite-panel" aria-label="参考图配色分析">
     <div class="suite-head">
-      <div class="suite-copy"><strong>套图配色</strong><span class="suite-mode" id="suite-mode"></span></div>
+      <div class="suite-copy"><strong>参考图配色</strong><span class="suite-mode" id="suite-mode"></span></div>
       <div class="suite-controls">
         <details class="suite-save" id="suite-save-menu">
           <summary>保存与载入</summary>
@@ -441,12 +441,12 @@ function syncHeroPngIcons(card){
             <label class="suite-library">已存配色<select id="saved-palettes" aria-label="已保存配色"><option value="">选择配色</option></select></label>
           </div>
         </details>
-        <label class="suite-upload">上传套图<input id="suite-images" type="file" accept="image/*" multiple></label>
+        <label class="suite-upload">上传参考图<input id="suite-images" type="file" accept="image/*" multiple></label>
       </div>
     </div>
     <div class="suite-bottom">
       <div class="suite-palette" id="suite-palette"><label class="suite-color"><span class="suite-color-name">主色</span><input type="color" class="suite-swatch" data-swatch="ink" data-global-role="ink" aria-label="全局正文色选色" value="#573725"><input type="text" class="suite-hex" data-global-role="ink" aria-label="全局正文色HEX" value="#573725" maxlength="7" spellcheck="false"></label><label class="suite-color"><span class="suite-color-name">辅助色</span><input type="color" class="suite-swatch" data-swatch="accent" data-global-role="accent" aria-label="全局关键词色选色" value="#D8A044"><input type="text" class="suite-hex" data-global-role="accent" aria-label="全局关键词色HEX" value="#D8A044" maxlength="7" spellcheck="false"></label><label class="suite-color"><span class="suite-color-name">点缀色</span><input type="color" class="suite-swatch" data-swatch="accent2" data-global-role="accent2" aria-label="全局装饰色选色" value="#6BB9E8"><input type="text" class="suite-hex" data-global-role="accent2" aria-label="全局装饰色HEX" value="#6BB9E8" maxlength="7" spellcheck="false"></label></div>
-      <details class="suite-diagnostics"><summary>取色详情</summary><p id="suite-status" role="status">上传套图后生成配色，可框选产品进一步取色。</p></details>
+      <details class="suite-diagnostics"><summary>取色详情</summary><p id="suite-status" role="status">上传参考图后生成配色，可框选产品进一步取色。</p></details>
     </div>
   </section>
 
@@ -860,6 +860,7 @@ function syncHeroPngIcons(card){
       card.querySelectorAll('[data-card-preview-button]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cardPreviewButton===state.mode)));
       card.querySelectorAll('.palette-value').forEach(input=>{
         input.value=palette[input.dataset.colorRole];input.style.setProperty('--field-color',input.value);
+        const swatch=input.closest('.card-color')?.querySelector('[data-card-color-swatch]');if(swatch)swatch.value=input.value;
       });
       const shadow=card.querySelector('.imported-host')?.shadowRoot;
       if(shadow){
@@ -1375,8 +1376,8 @@ function syncHeroPngIcons(card){
         suiteStatus.textContent += ' · 请框选产品，确认辅助色来源';
         notify('已生成候选配色；框选产品后细化');
       }catch(error){
-        suiteStatus.textContent = `套图分析失败：${error.message}`;
-        notify('套图分析失败');
+        suiteStatus.textContent = `参考图分析失败：${error.message}`;
+        notify('参考图分析失败');
       }
     });
 
@@ -1489,7 +1490,9 @@ function syncHeroPngIcons(card){
           input.title = `${label}：点击后可复制或输入新的 HEX 色值`;
           input.value = visibleCardPalette(card)[role];
           input.style.setProperty('--field-color',visibleCardPalette(card)[role]);
-          editor.append(input);
+          const chip=document.createElement('label');chip.className='card-color';chip.title=label;
+          const swatch=document.createElement('input');swatch.type='color';swatch.dataset.cardColorSwatch=role;swatch.value=input.value;swatch.setAttribute('aria-label',label+'选色');swatch.title=label;
+          chip.append(swatch,input);editor.append(chip);
         });
         meta.append(editor);
       });
@@ -1515,6 +1518,10 @@ function syncHeroPngIcons(card){
     gallery.addEventListener('change',event=>{
       const select=event.target.closest('.card-font-select');if(!select)return;
       const card=select.closest('.card');cardDraft(card).fontId=select.value;applyCardFont(card);saveCardDrafts();document.fonts.ready.then(()=>fitCardText(card));
+    });
+    gallery.addEventListener('input',event=>{
+      const swatch=event.target.closest('[data-card-color-swatch]');if(!swatch)return;
+      editCardPalette(swatch.closest('.card'),swatch.dataset.cardColorSwatch,swatch.value);
     });
     gallery.addEventListener('focusin',event => {
       if(event.target.matches('.palette-value')) event.target.select();

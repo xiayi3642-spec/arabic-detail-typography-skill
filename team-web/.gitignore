@@ -3,3 +3,8 @@
 *.local.json
 .wrangler/
 node_modules/
+.DS_Store
+backup/
+verification/
+__pycache__/
+*.pyc
